@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulacro Saber 11 - ICFES</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎓</text></svg>">
+<style>
+:root{
+  color-scheme: light;
+  --page:#f4f6fb;
+  --surface:#ffffff;
+  --surface-2:#f7f8fc;
+  --text:#14171f;
+  --text-2:#54586a;
+  --muted:#8b8fa3;
+  --border:rgba(11,11,11,0.10);
+  --grid:#e6e8f0;
+  --s1:#2a78d6; /* lectura - azul */
+  --s2:#eb6834; /* matematicas - naranja */
+  --s3:#1baf7a; /* sociales - aqua */
+  --s4:#c98500; /* biologia - amarillo oscurecido para contraste en texto */
+  --s4-bg:#eda100;
+  --s5:#e87ba4; /* naturales - magenta */
+  --good:#0ca30c;
+  --warning:#c98100;
+  --warning-bg:#fab219;
+  --critical:#d03b3b;
+  --shadow: 0 8px 30px rgba(20,23,50,0.08);
+  --shadow-lg: 0 20px 60px rgba(20,23,50,0.16);
+  --radius: 18px;
+  font-synthesis: none;
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    color-scheme: dark;
+    --page:#0e0f14;
+    --surface:#181a22;
+    --surface-2:#1f2129;
+    --text:#f3f4f8;
+    --text-2:#c3c2b7;
+    --muted:#8b8fa3;
+    --border:rgba(255,255,255,0.10);
+    --grid:#2c2c2a;
+    --s1:#3987e5;
+    --s2:#d95926;
+    --s3:#199e70;
+    --s4:#eda100;
+    --s4-bg:#c98500;
+    --s5:#d55181;
+    --good:#1fbf3a;
+    --warning:#fab219;
+    --warning-bg:#fab219;
+    --critical:#e66767;
+    --shadow: 0 8px 30px rgba(0,0,0,0.35);
+    --shadow-lg: 0 20px 60px rgba(0,0,0,0.5);
+  }
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 10% -10%, rgba(42,120,214,0.12), transparent),
+              radial-gradient(1200px 600px at 100% 0%, rgba(232,123,164,0.10), transparent),
+              var(--page);
+  color: var(--text);
+  min-height:100vh;
+  line-height:1.5;
+}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 64px;}
+.hidden{display:none !important;}
+h1,h2,h3{margin:0 0 8px;}
+p{margin:0 0 12px;}
+button{font-family:inherit;cursor:pointer;}
+.btn{
+  border:none;border-radius:12px;padding:12px 20px;font-size:15px;font-weight:600;
+  transition: transform .12s ease, box-shadow .12s ease, opacity .12s ease;
+}
+.btn:active{transform:scale(0.97);}
+.btn-primary{background:linear-gradient(135deg,#2a78d6,#4a3aa7);color:#fff;box-shadow:var(--shadow);}
+.btn-primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none;}
+.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border);}
+.btn-ghost{background:transparent;color:var(--text-2);border:1px solid var(--border);}
+.btn-danger{background:transparent;color:var(--critical);border:1px solid var(--critical);}
+.btn-warning{background:transparent;color:var(--warning);border:1px solid var(--warning-bg);}
+.btn-sm{padding:8px 14px;font-size:13px;}
+
+/* ---------- Header ---------- */
+.app-header{text-align:center;padding:18px 0 28px;}
+.app-header .badge{
+  display:inline-block;background:var(--surface);border:1px solid var(--border);
+  border-radius:999px;padding:6px 16px;font-size:13px;color:var(--text-2);margin-bottom:14px;box-shadow:var(--shadow);
+}
+.app-header h1{font-size:clamp(24px,4vw,36px);background:linear-gradient(135deg,#2a78d6,#e87ba4);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.app-header p{color:var(--text-2);max-width:640px;margin:0 auto;}
+
+/* ---------- Cards ---------- */
+.card{
+  background:var(--surface);border-radius:var(--radius);padding:22px;
+  box-shadow:var(--shadow); border:1px solid var(--border); margin-bottom:20px;
+}
+
+/* ---------- Landing: continue banner ---------- */
+.continue-banner{
+  background:linear-gradient(135deg, rgba(42,120,214,0.12), rgba(232,123,164,0.12));
+  border:1px solid var(--border); border-radius:var(--radius); padding:18px 22px;
+  margin-bottom:22px; display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;
+}
+.continue-banner .info strong{display:block;font-size:16px;margin-bottom:2px;}
+.continue-banner .info span{color:var(--text-2);font-size:13.5px;}
+.continue-banner .actions{display:flex;gap:10px;flex-wrap:wrap;}
+
+/* ---------- Difficulty selector ---------- */
+.diff-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:8px;}
+@media (max-width:560px){.diff-grid{grid-template-columns:1fr;}}
+.diff-card{
+  border:2px solid var(--border); border-radius:14px; padding:18px; text-align:left; background:var(--surface-2);
+  transition: border-color .15s ease, transform .1s ease;
+}
+.diff-card:hover{transform:translateY(-2px);}
+.diff-card.selected{border-color:#2a78d6;background:rgba(42,120,214,0.08);}
+.diff-card h3{font-size:16px;margin-bottom:4px;}
+.diff-card p{color:var(--text-2);font-size:13.5px;margin:0;}
+.diff-card .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;margin-bottom:8px;}
+.diff-card.intermedio .tag{background:rgba(27,175,122,0.15);color:#1baf7a;}
+.diff-card.dificil .tag{background:rgba(208,59,59,0.15);color:var(--critical);}
+
+/* ---------- Subject order picker ---------- */
+.subject-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;}
+.subject-chip{
+  position:relative; border:2px solid var(--border); border-radius:14px; padding:16px 14px 14px;
+  background:var(--surface-2); text-align:left; transition: border-color .15s ease, transform .1s ease;
+}
+.subject-chip:hover{transform:translateY(-2px);}
+.subject-chip .icon{font-size:24px;margin-bottom:6px;display:block;}
+.subject-chip .name{font-weight:700;font-size:14px;}
+.subject-chip .order-badge{
+  position:absolute; top:-8px; right:-8px; width:26px;height:26px;border-radius:50%;
+  background:#4a3aa7;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  box-shadow:0 2px 6px rgba(0,0,0,0.25);
+}
+.subject-chip.picked{border-color:#4a3aa7;background:rgba(74,58,167,0.08);}
+.hint{font-size:13px;color:var(--muted);margin-top:10px;}
+
+.landing-footer{display:flex;justify-content:flex-end;gap:12px;margin-top:18px;flex-wrap:wrap;}
+
+/* ---------- Exam screen ---------- */
+.exam-topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px;}
+.exam-topbar .left{display:flex;align-items:center;gap:12px;}
+.subject-pill{display:flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;font-weight:700;font-size:13.5px;color:#fff;}
+.progress-text{font-size:13px;color:var(--text-2);}
+.exam-actions{display:flex;gap:8px;}
+
+.progress-bar-outer{width:100%;height:6px;background:var(--grid);border-radius:999px;overflow:hidden;margin-bottom:18px;}
+.progress-bar-inner{height:100%;background:linear-gradient(90deg,#2a78d6,#e87ba4);border-radius:999px;transition:width .3s ease;}
+
+.timer-row{display:flex;align-items:center;gap:12px;margin-bottom:18px;}
+.timer-bar-outer{flex:1;height:10px;background:var(--grid);border-radius:999px;overflow:hidden;}
+.timer-bar-inner{height:100%;border-radius:999px;transition:width 1s linear, background-color .3s ease;background:var(--good);}
+.timer-label{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px;min-width:52px;text-align:right;}
+.timer-label.warn{color:var(--warning);}
+.timer-label.crit{color:var(--critical);}
+
+.question-card{padding:26px;}
+.question-text{font-size:17px;line-height:1.6;margin-bottom:22px;white-space:pre-line;}
+.options{display:flex;flex-direction:column;gap:10px;}
+.option-btn{
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:14px 16px;border-radius:12px;border:2px solid var(--border);background:var(--surface-2);
+  font-size:14.5px;color:var(--text);
+}
+.option-btn .letter{
+  flex:none;width:28px;height:28px;border-radius:50%;background:var(--surface);border:1px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:var(--text-2);
+}
+.option-btn.selected{border-color:#2a78d6;background:rgba(42,120,214,0.10);}
+.option-btn.selected .letter{background:#2a78d6;color:#fff;border-color:#2a78d6;}
+
+.exam-footer{display:flex;justify-content:space-between;align-items:center;margin-top:22px;flex-wrap:wrap;gap:10px;}
+
+/* ---------- Pause overlay ---------- */
+.overlay{
+  position:fixed;inset:0;background:rgba(10,10,16,0.55);backdrop-filter:blur(3px);
+  display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;
+}
+.pause-card{background:var(--surface);border-radius:20px;padding:36px;max-width:380px;text-align:center;box-shadow:var(--shadow-lg);}
+.pause-card .icon{font-size:44px;margin-bottom:10px;}
+.pause-card .actions{display:flex;flex-direction:column;gap:10px;margin-top:20px;}
+
+/* ---------- Results ---------- */
+.hero-score{display:flex;align-items:center;gap:26px;flex-wrap:wrap;}
+.score-ring{
+  width:130px;height:130px;border-radius:50%;flex:none;
+  display:flex;align-items:center;justify-content:center;position:relative;
+  background: conic-gradient(var(--good) calc(var(--pct)*1%), var(--grid) 0);
+}
+.score-ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--surface);}
+.score-ring .val{position:relative;font-size:26px;font-weight:800;}
+.hero-score .details h2{font-size:22px;}
+.hero-score .details p{color:var(--text-2);margin:0;}
+
+.stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:20px 0 4px;}
+.stat-tile{background:var(--surface-2);border:1px solid var(--border);border-radius:14px;padding:14px 16px;}
+.stat-tile .label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700;}
+.stat-tile .value{font-size:22px;font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;}
+.stat-tile.good .value{color:var(--good);}
+.stat-tile.critical .value{color:var(--critical);}
+.stat-tile.warning .value{color:var(--warning);}
+
+.bar-chart-row{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+.bar-chart-row .bc-label{width:150px;flex:none;font-size:13.5px;font-weight:600;display:flex;align-items:center;gap:8px;}
+.bar-chart-row .bc-track{flex:1;height:14px;background:var(--grid);border-radius:999px;overflow:hidden;}
+.bar-chart-row .bc-fill{height:100%;border-radius:999px;transition:width .5s ease;}
+.bar-chart-row .bc-val{width:110px;flex:none;text-align:right;font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums;}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex:none;}
+
+.sw-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+@media (max-width:600px){.sw-grid{grid-template-columns:1fr;}}
+.sw-card{border-radius:14px;padding:16px 18px;border:1px solid var(--border);}
+.sw-card.strength{background:rgba(12,163,12,0.08);}
+.sw-card.weakness{background:rgba(208,59,59,0.08);}
+.sw-card h4{margin:0 0 8px;font-size:14.5px;}
+.sw-card ul{margin:0;padding-left:18px;font-size:13.5px;color:var(--text-2);}
+.sw-card li{margin-bottom:4px;}
+
+.review-subject-heading{display:flex;align-items:center;gap:8px;margin:22px 0 10px;font-size:15px;font-weight:800;}
+.review-item{border:1px solid var(--border);border-radius:14px;padding:16px 18px;margin-bottom:10px;background:var(--surface-2);}
+.review-item .rq{font-size:14.5px;margin-bottom:10px;white-space:pre-line;}
+.review-item .row{font-size:13.5px;margin-bottom:4px;display:flex;gap:6px;}
+.review-item .row .k{font-weight:700;flex:none;}
+.review-item .wrong{color:var(--critical);}
+.review-item .unanswered{color:var(--warning);}
+.review-item .ok{color:var(--good);}
+.review-empty{text-align:center;padding:30px;color:var(--text-2);}
+
+.results-footer{display:flex;justify-content:center;gap:12px;margin-top:26px;flex-wrap:wrap;}
+
+footer.app-footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:30px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-header">
+    <span class="badge">🎓 Simulacro estilo Saber 11 · ICFES</span>
+    <h1>Simulacro Saber 11</h1>
+    <p>125 preguntas (25 por materia) · 5 áreas · 1:30 min por pregunta · Cada materia se evalúa apenas la terminas.</p>
+  </div>
+
+  <!-- ===================== LANDING ===================== -->
+  <div id="screen-landing">
+
+    <div id="continueBanner" class="continue-banner hidden">
+      <div class="info">
+        <strong id="continueTitle">Tienes un simulacro en curso</strong>
+        <span id="continueSubtitle">Puedes continuar donde lo dejaste o empezar uno nuevo.</span>
+      </div>
+      <div class="actions">
+        <button class="btn btn-primary btn-sm" id="btnContinue">Continuar</button>
+        <button class="btn btn-danger btn-sm" id="btnDiscard">Descartar</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>1. Elige el nivel de dificultad</h2>
+      <p style="color:var(--text-2);font-size:13.5px;">La versión difícil incluye vocabulario más técnico, textos más densos y problemas de mayor exigencia.</p>
+      <div class="diff-grid">
+        <button class="diff-card intermedio" data-diff="intermedio">
+          <span class="tag">Nivel 1</span>
+          <h3>Intermedio</h3>
+          <p>Ideal para practicar fundamentos y ganar ritmo antes del examen real.</p>
+        </button>
+        <button class="diff-card dificil" data-diff="dificil">
+          <span class="tag">Nivel 2</span>
+          <h3>Difícil</h3>
+          <p>Preguntas más exigentes para llevar tu preparación al siguiente nivel.</p>
+        </button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. Elige el orden de las materias</h2>
+      <p style="color:var(--text-2);font-size:13.5px;">Haz clic en cada materia en el orden en que quieras presentarla. El simulacro está dividido en 5 bloques de 25 preguntas: al terminar cada materia verás su evaluación (aciertos, fallos y preguntas en blanco) antes de pasar a la siguiente.</p>
+      <div class="subject-grid" id="subjectGrid"></div>
+      <div class="hint" id="orderHint">Selecciona las 5 materias para habilitar el inicio.</div>
+    </div>
+
+    <div class="landing-footer">
+      <button class="btn btn-ghost" id="btnResetAll">🗑️ Borrar progreso guardado</button>
+      <button class="btn btn-primary" id="btnStart" disabled>🚀 Iniciar simulacro</button>
+    </div>
+  </div>
+
+  <!-- ===================== EXAM ===================== -->
+  <div id="screen-exam" class="hidden">
+    <div class="exam-topbar">
+      <div class="left">
+        <span id="subjectPill" class="subject-pill"></span>
+        <span class="progress-text" id="progressText"></span>
+        <span class="progress-text" id="partialScoreText" style="font-weight:700;"></span>
+      </div>
+      <div class="exam-actions">
+        <button class="btn btn-secondary btn-sm" id="btnPause">⏸️ Pausar</button>
+        <button class="btn btn-warning btn-sm" id="btnFinishEarly">🏁 Terminar materia</button>
+        <button class="btn btn-danger btn-sm" id="btnResetExam">🔄 Reiniciar</button>
+      </div>
+    </div>
+
+    <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBarInner"></div></div>
+
+    <div class="timer-row">
+      <span style="font-size:13px;color:var(--text-2);">⏱ Tiempo restante</span>
+      <div class="timer-bar-outer"><div class="timer-bar-inner" id="timerBarInner"></div></div>
+      <span class="timer-label" id="timerLabel">1:30</span>
+    </div>
+
+    <div class="card question-card">
+      <div class="question-text" id="questionText"></div>
+      <div class="options" id="optionsWrap"></div>
+    </div>
+
+    <div class="exam-footer">
+      <span style="font-size:12.5px;color:var(--muted);">Si el tiempo se agota, la pregunta pasa automáticamente como no respondida.</span>
+      <button class="btn btn-primary" id="btnNext">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- ===================== PAUSE OVERLAY ===================== -->
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="pause-card">
+      <div class="icon">⏸️</div>
+      <h3>Simulacro en pausa</h3>
+      <p style="color:var(--text-2);font-size:13.5px;">Tu progreso y el tiempo restante de esta pregunta quedaron guardados. Puedes cerrar la página y continuar más tarde.</p>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnResume">▶️ Reanudar</button>
+        <button class="btn btn-danger" id="btnResetFromPause">🔄 Reiniciar simulacro</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== BLOCK RESULTS (por materia) ===================== -->
+  <div id="screen-block-results" class="hidden">
+    <div class="card">
+      <div class="hero-score">
+        <div class="score-ring" id="blockScoreRing" style="--pct:0;"><span class="val" id="blockScoreRingVal">0%</span></div>
+        <div class="details">
+          <h2 id="blockHeadline"></h2>
+          <p id="blockSub"></p>
+        </div>
+      </div>
+      <div class="stat-tiles">
+        <div class="stat-tile good"><div class="label">Correctas</div><div class="value" id="blockStatCorrect">0</div></div>
+        <div class="stat-tile critical"><div class="label">Incorrectas</div><div class="value" id="blockStatIncorrect">0</div></div>
+        <div class="stat-tile warning"><div class="label">No respondidas</div><div class="value" id="blockStatUnanswered">0</div></div>
+        <div class="stat-tile"><div class="label">Tiempo del bloque</div><div class="value" id="blockStatTotalTime">0:00</div></div>
+        <div class="stat-tile"><div class="label">Prom. por pregunta</div><div class="value" id="blockStatAvgTime">0s</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Preguntas falladas o dejadas en blanco de esta materia</h2>
+      <div id="blockReviewWrap"></div>
+    </div>
+
+    <div class="results-footer">
+      <button class="btn btn-danger" id="btnResetFromBlock">🔄 Reiniciar simulacro</button>
+      <button class="btn btn-primary" id="btnNextBlock"></button>
+    </div>
+  </div>
+
+  <!-- ===================== RESULTS ===================== -->
+  <div id="screen-results" class="hidden">
+    <div class="card">
+      <div class="hero-score">
+        <div class="score-ring" id="scoreRing" style="--pct:0;"><span class="val" id="scoreRingVal">0%</span></div>
+        <div class="details">
+          <h2 id="resultHeadline">¡Simulacro terminado!</h2>
+          <p id="resultSub"></p>
+        </div>
+      </div>
+      <div class="stat-tiles">
+        <div class="stat-tile good"><div class="label">Correctas</div><div class="value" id="statCorrect">0</div></div>
+        <div class="stat-tile critical"><div class="label">Incorrectas</div><div class="value" id="statIncorrect">0</div></div>
+        <div class="stat-tile warning"><div class="label">No respondidas</div><div class="value" id="statUnanswered">0</div></div>
+        <div class="stat-tile"><div class="label">Tiempo total</div><div class="value" id="statTotalTime">0:00</div></div>
+        <div class="stat-tile"><div class="label">Prom. por pregunta</div><div class="value" id="statAvgTime">0s</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Desempeño por área</h2>
+      <div id="subjectBars"></div>
+    </div>
+
+    <div class="card">
+      <h2>Análisis de fortalezas y debilidades</h2>
+      <div class="sw-grid">
+        <div class="sw-card strength">
+          <h4>💪 Fortalezas</h4>
+          <ul id="strengthsList"></ul>
+        </div>
+        <div class="sw-card weakness">
+          <h4>📌 Áreas de mejora</h4>
+          <ul id="weaknessesList"></ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Revisión de preguntas falladas o sin responder</h2>
+      <div id="reviewWrap"></div>
+    </div>
+
+    <div class="results-footer">
+      <button class="btn btn-primary" id="btnRestartSame">🔁 Repetir con la misma configuración</button>
+      <button class="btn btn-secondary" id="btnBackMenu">🏠 Volver al menú</button>
+    </div>
+  </div>
+
+  <footer class="app-footer">Simulacro no oficial de práctica, inspirado en la estructura de la prueba Saber 11 del ICFES.</footer>
+</div>
+
+<script>
+/* =========================================================================
+   DATOS: banco de preguntas (100 por dificultad, 20 por materia)
+   ========================================================================= */
+const DATA = {
+intermedio: {
+lectura: [
+{t:`Texto: "La lectura es una herramienta fundamental para el desarrollo del pensamiento crítico. A través de ella, las personas no solo adquieren información, sino que también aprenden a cuestionar, analizar y formar sus propias opiniones sobre el mundo que las rodea."\n¿Cuál es la idea principal del texto?`,o:[`La lectura solo sirve para entretenimiento`,`La lectura desarrolla el pensamiento crítico`,`Leer es una pérdida de tiempo`,`La información es más importante que la opinión`],c:1},
+{t:`Texto: "Aunque muchos creen que el reciclaje es suficiente para solucionar el problema de la contaminación, expertos afirman que reducir el consumo es la medida más efectiva."\n¿Qué relación establece el texto entre reciclar y reducir el consumo?`,o:[`Son igual de efectivos`,`Reducir el consumo es más efectivo que solo reciclar`,`Reciclar es la única solución posible`,`El consumo no afecta la contaminación`],c:1},
+{t:`El uso del conector "sin embargo" en un texto generalmente indica...\n¿Qué función cumple este conector?`,o:[`Sumar una idea similar a la anterior`,`Introducir una idea que contrasta con la anterior`,`Concluir el texto`,`Dar un ejemplo de lo dicho antes`],c:1},
+{t:`Texto: "Los avances en inteligencia artificial han generado tanto entusiasmo como preocupación. Mientras algunos ven oportunidades de progreso, otros temen la pérdida de empleos."\n¿Qué característica tiene este fragmento?`,o:[`Es un texto narrativo sobre un viaje`,`Presenta dos posturas sobre un mismo tema`,`Es un poema sobre la tecnología`,`Da instrucciones para usar un programa`],c:1},
+{t:`"Más vale prevenir que lamentar" es un refrán que resalta la importancia de anticiparse a los problemas.\n¿Qué enseñanza transmite este refrán?`,o:[`El resultado de las acciones no importa`,`Es mejor tomar precauciones que enfrentar consecuencias`,`Siempre hay que lamentarse`,`Prevenir es innecesario`],c:1},
+{t:`Texto: "El autor del artículo utiliza cifras y estudios científicos para respaldar su afirmación de que el ejercicio regular mejora la salud mental."\n¿Qué recurso utiliza el autor para sustentar su argumento?`,o:[`Opiniones personales sin sustento`,`Datos y estudios científicos`,`Anécdotas sin fundamento`,`Rumores populares`],c:1},
+{t:`Texto: "Ana llegó tarde a la reunión, pero nadie pareció notarlo, pues todos estaban concentrados en el informe."\n¿Qué se puede inferir sobre la reunión?`,o:[`Que Ana era la líder del grupo`,`Que el informe acaparaba la atención de los asistentes`,`Que la reunión ya había terminado`,`Que nadie asistió a la reunión`],c:1},
+{t:`Texto: "El texto informa, mediante datos estadísticos, sobre el aumento del desempleo juvenil en la última década."\n¿Cuál es el propósito principal del texto?`,o:[`Entretener al lector con una historia`,`Informar sobre un fenómeno social mediante datos`,`Convencer al lector de una ideología política`,`Narrar una historia ficticia`],c:1},
+{t:`"Erradicar" significa eliminar por completo algo, generalmente algo negativo como una enfermedad.\nEn un texto sobre salud pública, la palabra "erradicar" se refiere a:`,o:[`Reducir parcialmente un problema`,`Eliminar completamente una enfermedad`,`Contagiar a una población`,`Diagnosticar una enfermedad`],c:1},
+{t:`Texto: "El ensayo concluye afirmando que, pese a los avances tecnológicos, la desigualdad social persiste como uno de los mayores desafíos."\n¿Cuál es la conclusión del ensayo?`,o:[`La tecnología eliminó la desigualdad`,`La desigualdad social sigue siendo un gran desafío pese a la tecnología`,`No existen desafíos sociales actuales`,`La tecnología es innecesaria`],c:1},
+{t:`Texto: "El artículo compara dos sistemas educativos, señalando las ventajas y desventajas de cada uno sin inclinarse por ninguno."\n¿Qué actitud asume el autor frente al tema?`,o:[`Una postura completamente a favor de uno de los sistemas`,`Una postura objetiva y neutral`,`Una postura hostil hacia ambos sistemas`,`Una postura irónica`],c:1},
+{t:`Texto: "Aunque el protagonista sabía que el camino era peligroso, decidió continuar porque el objetivo lo valía."\n¿Qué característica de la personalidad del protagonista se evidencia?`,o:[`Cobardía`,`Determinación frente al riesgo`,`Indiferencia`,`Ignorancia`],c:1},
+{t:`"No todo lo que brilla es oro" es una expresión que advierte sobre las apariencias engañosas.\n¿Cuál es el sentido de esta expresión popular?`,o:[`El oro es el único metal valioso`,`Las apariencias pueden ser engañosas`,`Todo lo brillante es valioso`,`Hay que evitar el oro`],c:1},
+{t:`Texto: "El informe técnico utiliza un lenguaje formal, con tecnicismos propios del área de la ingeniería."\n¿A qué tipo de público está dirigido probablemente el texto?`,o:[`Un público infantil`,`Un público especializado en el área`,`El público general sin conocimientos previos`,`Ningún público en particular`],c:1},
+{t:`Texto: "La novela narra, en tercera persona, las vivencias de una familia durante una época de crisis económica."\n¿Qué tipo de narrador tiene la novela?`,o:[`Narrador en primera persona`,`Narrador en tercera persona`,`Narrador ausente`,`La novela no tiene narrador`],c:1},
+{t:`Texto: "El texto argumentativo presenta primero la tesis, luego los argumentos que la sustentan y finalmente una conclusión."\n¿Cuál es la estructura descrita?`,o:[`Solo argumentos`,`Tesis, argumentos y conclusión`,`Solo conclusión`,`Introducción y desenlace`],c:1},
+{t:`"Inminente" significa que algo está a punto de ocurrir.\nSi un texto dice que "la tormenta es inminente", esto significa que:`,o:[`La tormenta ya pasó`,`La tormenta está a punto de ocurrir`,`No habrá tormenta`,`La tormenta es improbable`],c:1},
+{t:`Texto: "El autor usa la ironía para criticar, de manera indirecta, las decisiones de los políticos mencionados en el artículo."\n¿Qué recurso literario emplea el autor?`,o:[`La metáfora`,`La ironía`,`La hipérbole`,`La comparación`],c:1},
+{t:`Texto: "Según el texto, la falta de sueño afecta negativamente la concentración y la memoria de las personas."\n¿Cuál es la relación causal que plantea el texto?`,o:[`Dormir mucho causa problemas de memoria`,`La falta de sueño causa problemas de concentración y memoria`,`No existe relación entre el sueño y la memoria`,`La memoria causa insomnio`],c:1},
+{t:`Texto: "El texto inicia planteando una pregunta retórica para captar la atención del lector antes de desarrollar el tema central."\n¿Qué estrategia usa el autor al inicio del texto?`,o:[`Una cita textual de otro autor`,`Una pregunta retórica para captar la atención`,`Una estadística oficial`,`Una anécdota personal extensa`],c:1},
+{t:`Texto: "El artículo periodístico narra los hechos siguiendo un orden claro: primero la causa del incidente, luego su desarrollo y finalmente las consecuencias."\n¿Qué estructura organiza el texto?`,o:[`Orden alfabético de los hechos`,`Orden cronológico de causa, desarrollo y consecuencia`,`Orden aleatorio sin lógica`,`Orden por importancia decreciente`],c:1},
+{t:`"No obstante" es un conector que introduce una idea opuesta a la anterior, similar a "sin embargo".\nSi un texto dice "Estudió toda la noche; no obstante, reprobó el examen", ¿qué relación expresa el conector?`,o:[`Una relación de causa`,`Un contraste u oposición entre estudiar y reprobar`,`Una relación de consecuencia`,`Una relación de adición`],c:1},
+{t:`Texto: "El folleto informativo usa un lenguaje sencillo y directo, con viñetas y ejemplos cotidianos, pensado para un público general."\n¿Qué característica indica que el texto está dirigido al público general?`,o:[`El uso de tecnicismos complejos`,`El lenguaje sencillo y los ejemplos cotidianos`,`Su extensión de 200 páginas`,`El uso exclusivo de fórmulas matemáticas`],c:1},
+{t:`Texto: "El cuento comienza in medias res, es decir, en medio de la acción, sin explicar previamente los antecedentes."\n¿Qué significa que un relato comience "in medias res"?`,o:[`Inicia con una explicación detallada del pasado`,`Inicia en medio de la acción sin explicar antecedentes`,`No tiene un inicio definido`,`Inicia directamente con el desenlace`],c:1},
+{t:`Texto: "El texto publicitario exagera las cualidades del producto mediante hipérboles, como afirmar que 'cambiará tu vida para siempre'."\n¿Qué recurso retórico se emplea al decir que el producto "cambiará tu vida para siempre"?`,o:[`Metáfora`,`Hipérbole`,`Ironía`,`Comparación`],c:1}
+],
+matematicas: [
+{t:`¿Cuánto es el 15% de 240?`,o:[`24`,`30`,`36`,`42`],c:2},
+{t:`Simplifica la fracción 18/24.`,o:[`3/4`,`2/3`,`4/5`,`6/8`],c:0},
+{t:`Si x + 7 = 15, ¿cuál es el valor de x?`,o:[`6`,`7`,`8`,`9`],c:2},
+{t:`¿Cuál es el perímetro de un cuadrado de lado 9 cm?`,o:[`18 cm`,`27 cm`,`36 cm`,`45 cm`],c:2},
+{t:`¿Cuál es el resultado de 2⁵?`,o:[`16`,`24`,`32`,`64`],c:2},
+{t:`Un carro recorre 180 km en 3 horas. ¿Cuál es su velocidad promedio?`,o:[`45 km/h`,`50 km/h`,`60 km/h`,`90 km/h`],c:2},
+{t:`¿Cuál es el área de un triángulo con base 10 cm y altura 6 cm?`,o:[`20 cm²`,`24 cm²`,`30 cm²`,`60 cm²`],c:2},
+{t:`Resuelve: 3(x - 2) = 15`,o:[`x = 5`,`x = 6`,`x = 7`,`x = 9`],c:2},
+{t:`¿Cuál de las siguientes fracciones es equivalente a 0.75?`,o:[`1/2`,`3/5`,`3/4`,`4/5`],c:2},
+{t:`Una camisa de $80.000 tiene un descuento del 25%. ¿Cuánto cuesta ahora?`,o:[`$50.000`,`$55.000`,`$60.000`,`$65.000`],c:2},
+{t:`La media de los números 4, 8, 6, 10, 12 es:`,o:[`6`,`7`,`8`,`9`],c:2},
+{t:`¿Cuántos grados suman los ángulos internos de un triángulo?`,o:[`90°`,`180°`,`270°`,`360°`],c:1},
+{t:`Un paquete de 12 galletas cuesta $3.600. ¿Cuánto cuesta una galleta?`,o:[`$250`,`$280`,`$300`,`$320`],c:2},
+{t:`¿Cuál es el mínimo común múltiplo de 4 y 6?`,o:[`8`,`10`,`12`,`24`],c:2},
+{t:`Convierte 3/8 a porcentaje.`,o:[`30%`,`35%`,`37.5%`,`40%`],c:2},
+{t:`Un rectángulo tiene área 48 cm² y base 8 cm. ¿Cuál es su altura?`,o:[`4 cm`,`5 cm`,`6 cm`,`8 cm`],c:2},
+{t:`Resuelve la ecuación: 2x - 4 = 10`,o:[`x = 5`,`x = 6`,`x = 7`,`x = 8`],c:2},
+{t:`¿Cuál es el valor de la expresión 5² - 3×4?`,o:[`9`,`11`,`13`,`17`],c:2},
+{t:`Si la probabilidad de lluvia es 40%, ¿cuál es la probabilidad de que no llueva?`,o:[`50%`,`55%`,`60%`,`70%`],c:2},
+{t:`Un tanque se llena en 5 horas a razón constante. ¿Qué fracción del tanque se llena en 2 horas?`,o:[`1/5`,`2/5`,`3/5`,`1/2`],c:1},
+{t:`¿Cuál es el resultado de 7 × 8 - 15?`,o:[`36`,`38`,`41`,`45`],c:2},
+{t:`Un ángulo mide 65°. ¿Cuál es la medida de su ángulo complementario (suman 90°)?`,o:[`20°`,`25°`,`30°`,`35°`],c:1},
+{t:`Un artículo cuesta $45.000 y se le aplica un IVA del 19%. ¿Cuál es el precio final aproximado?`,o:[`$50.000`,`$51.000`,`$53.550`,`$55.000`],c:2},
+{t:`¿Cuál es el volumen de un cubo de arista 4 cm?`,o:[`48 cm³`,`56 cm³`,`64 cm³`,`72 cm³`],c:2},
+{t:`En una encuesta a 200 personas, el 35% prefiere el producto A. ¿Cuántas personas prefieren el producto A?`,o:[`60`,`65`,`70`,`75`],c:2}
+],
+sociales: [
+{t:`¿En qué año se promulgó la Constitución Política de Colombia actualmente vigente?`,o:[`1986`,`1991`,`1998`,`2001`],c:1},
+{t:`¿Cuál es la rama del poder público encargada de hacer las leyes en Colombia?`,o:[`Ejecutiva`,`Legislativa`,`Judicial`,`Electoral`],c:1},
+{t:`¿Cuál es la capital de Colombia?`,o:[`Medellín`,`Bogotá`,`Cali`,`Cartagena`],c:1},
+{t:`¿Qué órgano representa la rama judicial en Colombia junto con la Corte Suprema?`,o:[`Congreso de la República`,`Corte Constitucional`,`Contraloría General`,`Procuraduría General`],c:1},
+{t:`¿A qué proceso histórico corresponde la liberación de las colonias americanas del dominio español a inicios del siglo XIX?`,o:[`Revolución Industrial`,`Independencia hispanoamericana`,`Guerra Fría`,`Descubrimiento de América`],c:1},
+{t:`¿Cuál es la función principal de la Registraduría Nacional en Colombia?`,o:[`Recaudar impuestos`,`Organizar los procesos electorales`,`Administrar justicia`,`Hacer las leyes`],c:1},
+{t:`¿Qué se entiende por "división de poderes"?`,o:[`Concentración del poder en un solo líder`,`Distribución del poder público en ramas independientes`,`Elección popular de jueces`,`Control militar del Estado`],c:1},
+{t:`¿Cuáles océanos bañan las costas de Colombia?`,o:[`Pacífico e Índico`,`Pacífico y Atlántico`,`Atlántico e Índico`,`Ártico y Pacífico`],c:1},
+{t:`¿Qué es el PIB (Producto Interno Bruto)?`,o:[`El ingreso per cápita de un país`,`El valor total de bienes y servicios producidos en un país en un periodo`,`La deuda externa de un país`,`La tasa de desempleo`],c:1},
+{t:`¿Cuál es el nombre del tratado que puso fin formalmente a la Guerra de los Mil Días en Colombia?`,o:[`Tratado de Neerlandia`,`Tratado de Versalles`,`Tratado de Utrecht`,`El Concordato`],c:0},
+{t:`¿Qué región natural de Colombia se caracteriza por su clima cálido, selva tropical y alta biodiversidad?`,o:[`Región Andina`,`Región Amazónica`,`Región Insular`,`Región Orinoquía`],c:1},
+{t:`¿Cuál es el órgano encargado de vigilar el manejo de los recursos públicos en Colombia?`,o:[`Contraloría General de la República`,`Fiscalía General`,`Defensoría del Pueblo`,`Personería`],c:0},
+{t:`La Revolución Francesa (1789) es considerada un hito histórico porque:`,o:[`Promovió el feudalismo`,`Promovió ideas de libertad, igualdad y fraternidad`,`Inició el colonialismo europeo`,`Terminó con la democracia`],c:1},
+{t:`¿Qué se entiende por "globalización"?`,o:[`El aislamiento económico de los países`,`El proceso de integración económica, cultural y social a nivel mundial`,`Una política proteccionista extrema`,`Un sistema feudal moderno`],c:1},
+{t:`¿Cuál de los siguientes es un derecho fundamental consagrado en la Constitución de 1991?`,o:[`El derecho a la propiedad exclusiva sin límites`,`El derecho a la vida`,`El derecho al voto obligatorio`,`El derecho a no pagar impuestos`],c:1},
+{t:`¿Qué evento marcó el inicio de la Guerra Fría?`,o:[`La Revolución Rusa de 1917`,`La tensión entre EE.UU. y la URSS tras la Segunda Guerra Mundial`,`La Primera Guerra Mundial`,`La caída del Imperio Romano`],c:1},
+{t:`¿Cuál es la organización internacional creada para mantener la paz y la seguridad mundial?`,o:[`OEA`,`ONU`,`OTAN`,`UNESCO`],c:1},
+{t:`En Colombia, ¿cada cuánto se eligen las autoridades locales (alcaldes y gobernadores)?`,o:[`Cada 2 años`,`Cada 4 años`,`Cada 6 años`,`Cada 8 años`],c:1},
+{t:`¿Qué se entiende por "multiculturalidad"?`,o:[`El dominio de una sola cultura sobre las demás`,`La coexistencia de diversas culturas en un mismo territorio`,`La ausencia total de cultura`,`La homogeneización cultural forzada`],c:1},
+{t:`¿Cuál es la principal función del Banco de la República en Colombia?`,o:[`Otorgar créditos personales a ciudadanos`,`Controlar la política monetaria y emitir moneda`,`Recaudar impuestos nacionales`,`Administrar la salud pública`],c:1},
+{t:`¿Cuál es el nombre del órgano legislativo colombiano compuesto por el Senado y la Cámara de Representantes?`,o:[`Consejo de Estado`,`Congreso de la República`,`Corte Suprema de Justicia`,`Consejo Superior de la Judicatura`],c:1},
+{t:`¿Qué se conoce como "sufragio universal"?`,o:[`El voto exclusivo para hombres propietarios`,`El derecho al voto para todos los ciudadanos sin distinción`,`El voto solo para propietarios de tierras`,`La elección indirecta de representantes`],c:1},
+{t:`¿Cuál es la función principal de la Defensoría del Pueblo en Colombia?`,o:[`Administrar los impuestos nacionales`,`Proteger y promover los derechos humanos`,`Dictar las leyes del país`,`Dirigir las fuerzas militares`],c:1},
+{t:`¿Qué se entiende por "economía de mercado"?`,o:[`Un sistema donde el Estado controla toda la producción`,`Un sistema donde la oferta y la demanda determinan precios y producción`,`Un sistema sin ningún tipo de comercio`,`Un sistema basado exclusivamente en el trueque`],c:1},
+{t:`¿Cuál de los siguientes es un ejemplo de organización internacional de integración económica regional?`,o:[`ONU`,`Mercosur`,`UNESCO`,`Cruz Roja Internacional`],c:1}
+],
+biologia: [
+{t:`¿Cuál es la unidad básica estructural y funcional de los seres vivos?`,o:[`El tejido`,`La célula`,`El órgano`,`El átomo`],c:1},
+{t:`¿Qué organelo celular es responsable de la producción de energía (ATP)?`,o:[`Núcleo`,`Mitocondria`,`Ribosoma`,`Lisosoma`],c:1},
+{t:`¿Cuál es la función principal de los glóbulos rojos?`,o:[`Combatir infecciones`,`Transportar oxígeno`,`Coagular la sangre`,`Producir hormonas`],c:1},
+{t:`¿Qué proceso realizan las plantas para producir su propio alimento usando luz solar?`,o:[`Respiración`,`Fotosíntesis`,`Transpiración`,`Fermentación`],c:1},
+{t:`¿Cuál es la molécula que contiene la información genética de los seres vivos?`,o:[`ARN`,`ADN`,`ATP`,`Proteína`],c:1},
+{t:`¿Qué sistema del cuerpo humano se encarga de la digestión de los alimentos?`,o:[`Sistema circulatorio`,`Sistema digestivo`,`Sistema nervioso`,`Sistema respiratorio`],c:1},
+{t:`¿Cuál es el proceso mediante el cual una célula se divide en dos células idénticas?`,o:[`Meiosis`,`Mitosis`,`Fecundación`,`Ósmosis`],c:1},
+{t:`¿Qué tipo de organismos obtienen energía consumiendo otros seres vivos?`,o:[`Autótrofos`,`Heterótrofos`,`Productores`,`Descomponedores primarios`],c:1},
+{t:`¿Cuál es la función principal de las hojas en una planta?`,o:[`Absorber agua del suelo`,`Realizar la fotosíntesis`,`Anclar la planta al suelo`,`Almacenar frutos`],c:1},
+{t:`¿Qué es un ecosistema?`,o:[`Solo el conjunto de seres vivos de una región`,`El conjunto de seres vivos y su ambiente físico interactuando entre sí`,`Solo el clima de una región`,`Un grupo aislado de plantas`],c:1},
+{t:`¿Cuál es la función principal del sistema nervioso?`,o:[`Producir hormonas`,`Coordinar y controlar las funciones del cuerpo`,`Transportar nutrientes`,`Filtrar la sangre`],c:1},
+{t:`En la cadena alimenticia, ¿qué papel cumplen las plantas?`,o:[`Consumidores primarios`,`Productores`,`Descomponedores`,`Consumidores secundarios`],c:1},
+{t:`¿Cuál es la función de las enzimas en el organismo?`,o:[`Almacenar energía`,`Acelerar reacciones químicas`,`Transportar oxígeno`,`Formar huesos`],c:1},
+{t:`¿Qué gas liberan las plantas durante la fotosíntesis?`,o:[`Dióxido de carbono`,`Oxígeno`,`Nitrógeno`,`Hidrógeno`],c:1},
+{t:`¿Cuál es la principal diferencia entre células procariotas y eucariotas?`,o:[`Las procariotas tienen núcleo y las eucariotas no`,`Las eucariotas tienen núcleo definido y las procariotas no`,`No existen diferencias entre ellas`,`Las procariotas son siempre más grandes`],c:1},
+{t:`¿Qué órgano del cuerpo humano filtra la sangre y produce la orina?`,o:[`Hígado`,`Riñón`,`Pulmón`,`Corazón`],c:1},
+{t:`¿Qué es la biodiversidad?`,o:[`La cantidad de agua en un ecosistema`,`La variedad de formas de vida en un lugar determinado`,`El número de especies extintas`,`El tipo de suelo de una región`],c:1},
+{t:`¿Cuál es la función de los pulmones en el sistema respiratorio?`,o:[`Bombear sangre`,`Realizar el intercambio de gases (oxígeno y dióxido de carbono)`,`Digerir alimentos`,`Producir células sanguíneas`],c:1},
+{t:`¿Qué tipo de reproducción involucra la unión de células sexuales masculina y femenina?`,o:[`Reproducción asexual`,`Reproducción sexual`,`Gemación`,`Fisión binaria`],c:1},
+{t:`¿Cuál es la función principal del corazón?`,o:[`Producir glóbulos blancos`,`Bombear sangre a todo el cuerpo`,`Filtrar toxinas`,`Digerir grasas`],c:1},
+{t:`¿Cuál es la función principal del esqueleto humano?`,o:[`Producir energía para el cuerpo`,`Dar soporte estructural y proteger órganos`,`Digerir los alimentos`,`Producir hormonas exclusivamente`],c:1},
+{t:`¿Qué son los productores en una cadena alimenticia?`,o:[`Organismos que se alimentan de otros seres vivos`,`Organismos que elaboran su propio alimento, como las plantas`,`Organismos descomponedores`,`Organismos parásitos`],c:1},
+{t:`¿Cuál es la función de la piel como órgano del cuerpo humano?`,o:[`Producir sangre`,`Proteger el cuerpo y regular la temperatura`,`Digerir nutrientes`,`Transportar oxígeno`],c:1},
+{t:`¿Qué proceso permite a los peces respirar bajo el agua mediante branquias?`,o:[`La fotosíntesis`,`El intercambio de oxígeno disuelto en el agua a través de las branquias`,`La digestión externa`,`La ósmosis únicamente`],c:1},
+{t:`¿Qué tipo de células sanguíneas se encargan principalmente de la defensa del organismo?`,o:[`Glóbulos rojos`,`Glóbulos blancos (leucocitos)`,`Plaquetas`,`Plasma sanguíneo`],c:1}
+],
+naturales: [
+{t:`¿Cuál es la unidad de medida de la fuerza en el Sistema Internacional?`,o:[`Joule`,`Newton`,`Watt`,`Pascal`],c:1},
+{t:`¿Cuál es la fórmula para calcular la velocidad?`,o:[`v = d × t`,`v = d / t`,`v = t / d`,`v = d + t`],c:1},
+{t:`Un objeto en caída libre acelera aproximadamente a:`,o:[`5 m/s²`,`9.8 m/s²`,`15 m/s²`,`20 m/s²`],c:1},
+{t:`¿Cuál es el símbolo químico del oxígeno?`,o:[`Ox`,`O`,`Og`,`O2`],c:1},
+{t:`¿Qué partícula subatómica tiene carga negativa?`,o:[`Protón`,`Electrón`,`Neutrón`,`Fotón`],c:1},
+{t:`¿Cuál es la fórmula química del agua?`,o:[`H2O2`,`H2O`,`HO2`,`H3O`],c:1},
+{t:`¿Qué tipo de energía posee un objeto en movimiento?`,o:[`Energía potencial`,`Energía cinética`,`Energía térmica`,`Energía nuclear`],c:1},
+{t:`¿Cuál es la unidad de medida de la energía en el Sistema Internacional?`,o:[`Newton`,`Joule`,`Watt`,`Amperio`],c:1},
+{t:`¿Qué ley física establece que la fuerza es igual a la masa por la aceleración?`,o:[`Primera ley de Newton`,`Segunda ley de Newton`,`Tercera ley de Newton`,`Ley de la gravitación`],c:1},
+{t:`¿En cuál estado de la materia las partículas están más ordenadas y con menor energía cinética?`,o:[`Líquido`,`Sólido`,`Gaseoso`,`Plasma`],c:1},
+{t:`¿Qué elemento tiene número atómico 1 en la tabla periódica?`,o:[`Helio`,`Hidrógeno`,`Litio`,`Carbono`],c:1},
+{t:`¿Qué instrumento se utiliza para medir la temperatura?`,o:[`Barómetro`,`Termómetro`,`Manómetro`,`Higrómetro`],c:1},
+{t:`¿Cuál es la fórmula para calcular la densidad?`,o:[`masa × volumen`,`masa / volumen`,`volumen / masa`,`masa + volumen`],c:1},
+{t:`¿Qué tipo de mezcla no se puede separar por métodos físicos simples porque sus componentes están completamente integrados?`,o:[`Mezcla heterogénea`,`Mezcla homogénea`,`Suspensión`,`Coloide`],c:1},
+{t:`¿Cuál es la unidad de medida de la corriente eléctrica?`,o:[`Voltio`,`Amperio`,`Ohmio`,`Watt`],c:1},
+{t:`¿Qué proceso cambia un líquido a gas?`,o:[`Condensación`,`Evaporación`,`Solidificación`,`Sublimación`],c:1},
+{t:`¿Cuál es el pH aproximado de una sustancia neutra como el agua pura?`,o:[`3`,`5`,`7`,`9`],c:2},
+{t:`¿Qué ley establece que la energía no se crea ni se destruye, solo se transforma?`,o:[`Ley de Newton`,`Ley de conservación de la energía`,`Ley de gravitación universal`,`Ley de Ohm`],c:1},
+{t:`¿Cuál es la unidad básica de medida de la masa en el Sistema Internacional?`,o:[`Gramo`,`Kilogramo`,`Libra`,`Tonelada`],c:1},
+{t:`¿Qué tipo de enlace químico se forma cuando dos átomos comparten electrones?`,o:[`Enlace iónico`,`Enlace covalente`,`Enlace metálico`,`Enlace de hidrógeno`],c:1},
+{t:`¿Qué instrumento se utiliza para medir la masa de un objeto?`,o:[`Termómetro`,`Balanza`,`Barómetro`,`Cronómetro`],c:1},
+{t:`¿Cuál es la unidad de medida del tiempo en el Sistema Internacional?`,o:[`Minuto`,`Segundo`,`Hora`,`Milisegundo`],c:1},
+{t:`¿Qué tipo de energía se libera principalmente al quemar un combustible?`,o:[`Energía nuclear`,`Energía química, transformada en calor y luz`,`Energía eólica`,`Energía cinética pura`],c:1},
+{t:`¿Cuál es la función principal de un imán?`,o:[`Repeler todo tipo de materiales`,`Atraer materiales ferromagnéticos como el hierro`,`Generar luz propia`,`Producir sonido`],c:1},
+{t:`¿Qué elemento químico es esencial para la respiración de los seres vivos?`,o:[`Nitrógeno`,`Oxígeno`,`Helio`,`Argón`],c:1}
+]
+},
+dificil: {
+lectura: [
+{t:`Texto: "La posverdad, entendida como la primacía de las emociones sobre los hechos objetivos en la formación de la opinión pública, ha transformado la manera en que circulan las noticias, favoreciendo la viralización de contenidos falsos por encima de la información verificada."\n¿Cuál es la tesis central del texto?`,o:[`La posverdad no afecta la información pública`,`La posverdad favorece la difusión de información falsa sobre la verificada`,`Los hechos objetivos siempre priman sobre las emociones`,`Las noticias falsas ya no existen en la actualidad`],c:1},
+{t:`Texto: "Si bien el autor reconoce los beneficios de la automatización industrial en términos de productividad, advierte que su implementación acelerada, sin políticas de reconversión laboral, podría profundizar las brechas de desigualdad existentes."\n¿Qué condición señala el autor como necesaria para evitar consecuencias negativas?`,o:[`Prohibir por completo la automatización`,`Implementar políticas de reconversión laboral`,`Aumentar la producción sin ningún control`,`Eliminar la industria manufacturera`],c:1},
+{t:`Texto: "El ensayo, lejos de ofrecer una respuesta definitiva, plantea una serie de interrogantes sobre los límites éticos de la edición genética, dejando al lector la tarea de sopesar los argumentos presentados."\n¿Cuál es la intención comunicativa del autor?`,o:[`Convencer al lector de una única postura`,`Generar reflexión en el lector sin imponer una postura definitiva`,`Narrar una historia de ficción`,`Dar instrucciones técnicas precisas`],c:1},
+{t:`Texto: "A pesar de que las cifras oficiales muestran una reducción en la tasa de pobreza, organizaciones independientes cuestionan la metodología empleada, argumentando que subestima la pobreza multidimensional."\n¿Qué relación se establece entre las cifras oficiales y las críticas de las organizaciones?`,o:[`Ambas coinciden plenamente`,`Las organizaciones cuestionan la validez de las cifras oficiales`,`Las cifras oficiales son irrelevantes para el tema`,`No existe ninguna crítica mencionada en el texto`],c:1},
+{t:`Texto: "El uso reiterado de 'sin embargo' y 'no obstante' a lo largo del ensayo evidencia una estructura argumentativa basada en el contraste continuo de posturas."\n¿Qué función cumplen los conectores mencionados en la estructura del texto?`,o:[`Enumerar una lista de ejemplos`,`Introducir contrastes entre distintas posturas a lo largo del argumento`,`Indicar un orden cronológico de sucesos`,`Expresar una relación de consecuencia`],c:1},
+{t:`Texto: "La metáfora del 'iceberg' utilizada por el autor sugiere que los conflictos sociales visibles son solo una fracción de tensiones estructurales más profundas y menos evidentes."\n¿Qué representa la parte sumergida del iceberg en la metáfora?`,o:[`Los conflictos sociales visibles`,`Las tensiones estructurales profundas y poco visibles`,`La solución definitiva al conflicto`,`La opinión pública mayoritaria`],c:1},
+{t:`Texto: "El estudio, publicado en una revista arbitrada, presenta resultados preliminares que deberán ser replicados antes de considerarse concluyentes."\n¿Qué actitud epistemológica refleja esta afirmación?`,o:[`Certeza absoluta sobre los resultados`,`Cautela científica ante resultados aún no replicados`,`Rechazo total del estudio`,`Indiferencia frente al método científico`],c:1},
+{t:`Texto: "Aunque el protagonista de la novela parece un antihéroe por sus decisiones moralmente ambiguas, el narrador nunca emite un juicio explícito sobre sus acciones, dejando la valoración ética al lector."\n¿Qué recurso narrativo se describe?`,o:[`Un narrador omnisciente que juzga todo`,`Un narrador que no juzga explícitamente y deja la interpretación al lector`,`Un narrador completamente ausente`,`Un narrador que idealiza al protagonista`],c:1},
+{t:`Texto: "El informe advierte que, de mantenerse la tendencia actual de deforestación, ciertos ecosistemas podrían alcanzar un punto de no retorno en menos de dos décadas."\n¿Qué tipo de argumento predomina en el texto?`,o:[`Un argumento de autoridad únicamente`,`Un argumento basado en proyecciones y consecuencias futuras`,`Un argumento emocional sin datos`,`Un argumento puramente anecdótico`],c:1},
+{t:`Texto: "El autor emplea un tono irónico al describir las promesas incumplidas de los gobiernos, sugiriendo una crítica velada más que una afirmación literal."\n¿Cómo debe interpretarse el tono irónico en este contexto?`,o:[`Como una afirmación literal y directa`,`Como una crítica indirecta y no literal`,`Como un elogio sincero`,`Como un dato puramente objetivo`],c:1},
+{t:`Texto: "Si la premisa de que todo conocimiento es provisional es correcta, entonces ninguna teoría científica puede considerarse verdad absoluta e inmutable."\n¿Qué tipo de razonamiento estructura este fragmento?`,o:[`Una narración`,`Un razonamiento condicional (si...entonces)`,`Una descripción`,`Una comparación directa`],c:1},
+{t:`Texto: "El texto contrapone la visión optimista de los defensores de la globalización con la crítica de quienes señalan el aumento de la desigualdad entre países."\n¿Qué estructura textual predomina?`,o:[`Narración cronológica de hechos`,`Comparación y contraste de posturas opuestas`,`Descripción de un lugar`,`Instrucciones paso a paso`],c:1},
+{t:`"Falacia ad hominem" se refiere a atacar a la persona que argumenta en lugar de refutar su argumento.\nSi un debatiente dice "no le creas porque es joven e inexperto" en lugar de refutar sus datos, está incurriendo en:`,o:[`Un argumento válido`,`Una falacia ad hominem`,`Una falacia de autoridad`,`Un silogismo correcto`],c:1},
+{t:`Texto: "El artículo de opinión, aunque documentado con fuentes académicas, revela un sesgo evidente al omitir sistemáticamente las posturas contrarias a la del autor."\n¿Qué característica del texto se señala como problemática?`,o:[`El uso de fuentes académicas`,`La omisión sistemática de posturas contrarias, que revela sesgo`,`La extensión del texto`,`El estilo formal del lenguaje`],c:1},
+{t:`Texto: "La paradoja planteada por el filósofo sugiere que, cuanta más libertad de elección tienen las personas, mayor es su nivel de insatisfacción ante las decisiones tomadas."\n¿Qué relación inversa plantea la paradoja?`,o:[`A mayor libertad, mayor satisfacción`,`A mayor libertad de elección, mayor insatisfacción`,`No hay relación entre ambas variables`,`La libertad elimina toda insatisfacción`],c:1},
+{t:`Texto: "El texto distingue entre 'información' y 'conocimiento', señalando que la primera es solo datos disponibles, mientras que el segundo implica comprensión y capacidad de aplicación."\nSegún el texto, ¿cuál es la diferencia clave entre información y conocimiento?`,o:[`Son términos sinónimos`,`El conocimiento implica comprensión y aplicación, la información es solo datos`,`La información es más valiosa que el conocimiento`,`No existe diferencia relevante entre ambos`],c:1},
+{t:`Texto: "El autor recurre a una analogía entre el cerebro humano y una orquesta para explicar cómo distintas regiones cerebrales cooperan de manera coordinada."\n¿Qué función cumple la analogía utilizada?`,o:[`Complicar innecesariamente la explicación`,`Facilitar la comprensión de un proceso complejo mediante una comparación familiar`,`Contradecir la explicación científica`,`Sustituir por completo la evidencia científica`],c:1},
+{t:`Texto: "Pese a que el texto se presenta como una noticia objetiva, el uso de adjetivos calificativos cargados de connotación negativa hacia una de las partes revela una intención persuasiva encubierta."\n¿Qué evidencia la intención persuasiva señalada?`,o:[`La neutralidad absoluta del lenguaje`,`El uso de adjetivos con connotación negativa hacia una de las partes`,`La ausencia total de opiniones`,`El uso exclusivo de cifras estadísticas`],c:1},
+{t:`Texto: "El texto plantea que la censura, incluso cuando se justifica por razones de seguridad, entra en tensión directa con el principio de libertad de expresión consagrado en la mayoría de las democracias."\n¿Qué tensión conceptual identifica el texto?`,o:[`No existe tensión alguna entre ambos conceptos`,`La tensión entre seguridad y libertad de expresión`,`La censura siempre es totalmente injustificada`,`La libertad de expresión es absoluta sin excepciones`],c:1},
+{t:`Texto: "El autor concluye que, si bien ningún sistema económico ha logrado erradicar por completo la pobreza, algunos modelos híbridos han mostrado resultados más equitativos que los extremos ideológicos puros."\n¿Cuál es la conclusión matizada que propone el autor?`,o:[`Un solo sistema económico ha erradicado la pobreza`,`Los modelos híbridos han sido más equitativos que los extremos ideológicos`,`Ningún modelo económico funciona en absoluto`,`Todos los sistemas económicos son idénticos en resultados`],c:1},
+{t:`Texto: "El autor sostiene que la meritocracia, tal como se promueve discursivamente, ignora las desigualdades estructurales de partida entre los individuos, lo que la convierte en un ideal más retórico que real."\n¿Qué crítica hace el autor a la meritocracia?`,o:[`Que es un sistema perfecto y completamente justo`,`Que ignora las desigualdades estructurales de partida, siendo más retórica que real`,`Que beneficia únicamente a los más pobres`,`Que no existe en ninguna sociedad actual`],c:1},
+{t:`Texto: "La sátira empleada por el autor, lejos de buscar la risa fácil, pretende visibilizar las contradicciones del discurso político contemporáneo."\n¿Cuál es la finalidad de la sátira en el texto?`,o:[`Generar humor sin ningún propósito crítico`,`Visibilizar las contradicciones del discurso político`,`Alabar a los políticos mencionados`,`Narrar hechos históricos objetivos`],c:1},
+{t:`Texto: "El fragmento yuxtapone dos discursos: el técnico-científico y el popular, evidenciando cómo un mismo fenómeno puede narrarse desde registros lingüísticos distintos."\n¿Qué recurso identifica el fragmento respecto a los dos discursos mencionados?`,o:[`La fusión total de ambos discursos en uno solo`,`La yuxtaposición de registros lingüísticos distintos para narrar un mismo fenómeno`,`La eliminación completa del discurso científico`,`La superioridad absoluta del discurso popular`],c:1},
+{t:`Texto: "Aunque el texto se autodenomina 'neutral', la selección misma de qué hechos incluir y cuáles omitir constituye ya una forma de posicionamiento editorial."\n¿Qué idea central plantea el fragmento sobre la neutralidad informativa?`,o:[`Que la neutralidad total siempre es posible y se logra fácilmente`,`Que la selección de hechos ya implica un posicionamiento editorial`,`Que omitir hechos no afecta en nada la neutralidad`,`Que todos los medios son neutrales por definición`],c:1},
+{t:`Texto: "El autor advierte que reducir un problema multicausal a una sola variable explicativa constituye una simplificación que distorsiona la comprensión real del fenómeno."\n¿Qué error señala el autor en el razonamiento criticado?`,o:[`La falta de datos estadísticos suficientes`,`La simplificación reduccionista de un problema multicausal a una sola causa`,`El exceso de variables consideradas`,`La ausencia de opinión personal del autor`],c:1}
+],
+matematicas: [
+{t:`Resuelve el sistema: x + y = 10, x - y = 4. ¿Cuál es el valor de x?`,o:[`6`,`7`,`8`,`9`],c:1},
+{t:`¿Cuál es la derivada de f(x) = 3x²?`,o:[`3x`,`6x`,`6x²`,`9x`],c:1},
+{t:`Si log₂(x) = 5, ¿cuál es el valor de x?`,o:[`16`,`25`,`32`,`64`],c:2},
+{t:`¿Cuál es el valor de sin(30°)?`,o:[`0`,`0.5`,`0.7`,`1`],c:1},
+{t:`Simplifica la expresión: (x² - 9) / (x - 3)`,o:[`x - 3`,`x + 3`,`x² + 3`,`x + 9`],c:1},
+{t:`Un préstamo de $1.000.000 tiene interés simple del 5% anual. ¿Cuánto interés se genera en 3 años?`,o:[`$100.000`,`$120.000`,`$150.000`,`$180.000`],c:2},
+{t:`¿De cuántas formas se pueden organizar 4 libros diferentes en un estante?`,o:[`12`,`16`,`24`,`32`],c:2},
+{t:`Si f(x) = 2x + 3 y g(x) = x - 1, ¿cuál es el valor de f(g(2))?`,o:[`3`,`4`,`5`,`7`],c:2},
+{t:`¿Cuál es la solución de la inecuación 2x - 3 > 7?`,o:[`x > 4`,`x > 5`,`x > 6`,`x > 7`],c:1},
+{t:`El volumen de una esfera con radio 3 cm es (usa π ≈ 3.14):`,o:[`100.5 cm³`,`113.04 cm³`,`120.6 cm³`,`150.72 cm³`],c:1},
+{t:`¿Cuál es la raíz cuadrada de 225?`,o:[`13`,`14`,`15`,`16`],c:2},
+{t:`En una progresión aritmética donde a₁ = 3 y d = 4, ¿cuál es el término a₁₀?`,o:[`35`,`37`,`39`,`41`],c:2},
+{t:`¿Cuál es el determinante de la matriz [[2,3],[1,4]]?`,o:[`3`,`5`,`7`,`11`],c:1},
+{t:`Si P(A) = 0.3 y P(B) = 0.5, y son eventos independientes, ¿cuál es P(A ∩ B)?`,o:[`0.1`,`0.15`,`0.2`,`0.8`],c:1},
+{t:`¿Cuál es el resultado de la expresión (2³)²?`,o:[`16`,`32`,`64`,`128`],c:2},
+{t:`Un cilindro tiene radio 4 cm y altura 10 cm. ¿Cuál es su volumen aproximado (π ≈ 3.14)?`,o:[`376.8 cm³`,`401.9 cm³`,`502.4 cm³`,`628 cm³`],c:2},
+{t:`¿Cuál es la pendiente de la recta que pasa por los puntos (2,3) y (6,11)?`,o:[`1`,`1.5`,`2`,`2.5`],c:2},
+{t:`Resuelve: x² - 5x + 6 = 0. ¿Cuáles son sus raíces?`,o:[`{1, 6}`,`{2, 3}`,`{-2, -3}`,`{2, -3}`],c:1},
+{t:`¿Cuál es el valor de cos(60°)?`,o:[`0`,`0.5`,`0.87`,`1`],c:1},
+{t:`Si una función crece exponencialmente como f(t) = 100(1.05)^t, ¿aproximadamente cuál es f(10)?`,o:[`120`,`140`,`163`,`200`],c:2},
+{t:`¿Cuál es el resultado de la integral indefinida de f(x) = 2x?`,o:[`x²`,`x² + C`,`2x² + C`,`x + C`],c:1},
+{t:`Si un vector tiene componentes (3,4), ¿cuál es su magnitud?`,o:[`4`,`5`,`6`,`7`],c:1},
+{t:`¿Cuál es la probabilidad de obtener exactamente dos caras al lanzar 3 monedas?`,o:[`1/8`,`2/8`,`3/8`,`4/8`],c:2},
+{t:`Resuelve: 3^x = 81`,o:[`x = 2`,`x = 3`,`x = 4`,`x = 5`],c:2},
+{t:`¿Cuál es el área aproximada de un sector circular con radio 6 cm y ángulo central de 60° (π ≈ 3.14)?`,o:[`12.56 cm²`,`15.7 cm²`,`18.84 cm²`,`25.12 cm²`],c:2}
+],
+sociales: [
+{t:`¿Qué caracterizó al Frente Nacional en Colombia (1958-1974)?`,o:[`La alternancia del poder entre liberales y conservadores`,`Una dictadura militar prolongada`,`Un gobierno de partido único comunista`,`La ocupación de una potencia extranjera`],c:0},
+{t:`¿Cuál fue una de las principales causas de la Primera Guerra Mundial?`,o:[`La crisis del petróleo de 1973`,`El sistema de alianzas y el nacionalismo exacerbado`,`La reforma protestante`,`La independencia de las colonias africanas`],c:1},
+{t:`El modelo de sustitución de importaciones, predominante en América Latina entre 1930 y 1970, buscaba principalmente:`,o:[`Fomentar el libre comercio total`,`Fomentar la industria nacional reduciendo importaciones`,`Privatizar todas las empresas estatales`,`Eliminar por completo los aranceles`],c:1},
+{t:`¿Qué se entiende por "Estado social de derecho" según la Constitución de 1991?`,o:[`Un Estado que solo protege la propiedad privada`,`Un Estado que garantiza derechos sociales y económicos además de los civiles y políticos`,`Un Estado sin separación de poderes`,`Un Estado de carácter religioso`],c:1},
+{t:`¿Cuál fue el propósito principal de la Conferencia de Bretton Woods (1944)?`,o:[`Repartir colonias africanas entre potencias`,`Establecer un nuevo orden económico internacional tras la guerra`,`Crear la Unión Europea`,`Firmar la paz en Vietnam`],c:1},
+{t:`¿Qué caracteriza a un régimen totalitario, a diferencia de uno autoritario?`,o:[`La existencia de elecciones libres`,`El control absoluto de todos los aspectos de la vida social y política`,`La separación efectiva de poderes`,`La libertad de prensa garantizada`],c:1},
+{t:`¿Cuál fue el efecto principal de la Revolución Industrial en la estructura social?`,o:[`El fortalecimiento del feudalismo`,`El surgimiento de la clase obrera y la burguesía industrial`,`La desaparición de las ciudades`,`El retorno generalizado al trueque`],c:1},
+{t:`En el contexto del conflicto armado colombiano, ¿qué buscaba principalmente el Acuerdo de Paz de 2016 con las FARC?`,o:[`Anexar nuevos territorios al país`,`Poner fin al conflicto armado y facilitar la reincorporación a la vida civil`,`Aumentar el gasto militar del Estado`,`Suspender las elecciones presidenciales`],c:1},
+{t:`¿Qué se entiende por "geopolítica"?`,o:[`El estudio de rocas y minerales`,`El estudio de la influencia de factores geográficos en las relaciones de poder entre Estados`,`El estudio del clima mundial`,`El estudio de la población urbana`],c:1},
+{t:`¿Cuál de los siguientes conceptos describe mejor la "deuda externa" de un país?`,o:[`Los impuestos recaudados internamente`,`El dinero que un país debe a acreedores extranjeros`,`El ahorro nacional acumulado`,`El total de exportaciones anuales`],c:1},
+{t:`¿Qué caracterizó a la Guerra Fría en términos del conflicto directo entre EE.UU. y la URSS?`,o:[`Una guerra nuclear declarada directamente`,`La ausencia de enfrentamiento militar directo, con conflictos indirectos en terceros países`,`Una alianza militar total entre ambas potencias`,`La fusión económica de ambos países`],c:1},
+{t:`¿Qué organismo internacional supervisa el cumplimiento de los derechos humanos a nivel interamericano?`,o:[`OTAN`,`Comisión Interamericana de Derechos Humanos`,`FMI`,`OPEP`],c:1},
+{t:`¿Cuál es una crítica común al modelo neoliberal aplicado en América Latina en los años 90?`,o:[`Eliminó por completo la pobreza`,`El aumento de la desigualdad social pese al crecimiento macroeconómico`,`Nacionalizó todas las empresas privadas`,`Eliminó el comercio internacional`],c:1},
+{t:`¿Qué diferencia principal existe entre una democracia representativa y una participativa?`,o:[`Son exactamente iguales en su funcionamiento`,`La participativa incluye mecanismos de participación directa ciudadana además de la elección de representantes`,`La representativa no realiza elecciones`,`La participativa elimina por completo el Congreso`],c:1},
+{t:`¿Qué factor fue determinante en la caída del Muro de Berlín en 1989?`,o:[`Una invasión militar de Estados Unidos`,`La crisis del bloque soviético y las reformas de apertura`,`Un tratado comercial internacional`,`Una pandemia global`],c:1},
+{t:`¿Qué se entiende por "bono demográfico"?`,o:[`El exceso de población anciana en un país`,`El periodo en que la población en edad de trabajar supera proporcionalmente a la dependiente`,`La disminución total de la población`,`Un proceso de migración forzada`],c:1},
+{t:`¿Cuál fue una consecuencia directa del Tratado de Versalles (1919) para Alemania?`,o:[`La anexión de nuevas colonias`,`Fuertes sanciones económicas y territoriales que generaron resentimiento nacionalista`,`La unificación política con Francia`,`El fin total de su deuda externa`],c:1},
+{t:`¿Qué caracteriza al sistema de "pesos y contrapesos" (checks and balances)?`,o:[`La concentración total del poder en una rama`,`Mecanismos que permiten a cada rama del poder controlar a las otras`,`La eliminación de la rama judicial`,`El gobierno de un solo partido político`],c:1},
+{t:`¿Qué se entiende por "informalidad laboral"?`,o:[`Empleo público con estabilidad garantizada`,`Trabajo que no cuenta con protección legal, seguridad social ni contrato formal`,`Trabajo remoto desde casa`,`Trabajo sindicalizado con beneficios`],c:1},
+{t:`¿Cuál fue el principal objetivo de la Comisión de la Verdad creada tras el Acuerdo de Paz en Colombia?`,o:[`Juzgar penalmente a todos los excombatientes`,`Esclarecer lo ocurrido durante el conflicto armado y promover la reconciliación`,`Otorgar amnistías generales sin ninguna condición`,`Reemplazar por completo al sistema judicial`],c:1},
+{t:`¿Qué se entiende por "soft power" (poder blando) en las relaciones internacionales?`,o:[`La capacidad militar de un Estado`,`La capacidad de influir mediante atracción cultural y diplomática, sin coerción`,`El poder económico exclusivamente`,`El uso exclusivo de sanciones económicas`],c:1},
+{t:`¿Cuál fue una consecuencia directa de la crisis de 1929 (Gran Depresión) en la economía mundial?`,o:[`Un crecimiento económico sostenido`,`El colapso del comercio internacional y el aumento masivo del desempleo`,`La eliminación total de la pobreza global`,`El fortalecimiento definitivo del patrón oro`],c:1},
+{t:`¿Qué caracteriza al concepto de "ciudadanía activa"?`,o:[`La abstención electoral constante`,`La participación permanente de los ciudadanos en asuntos públicos más allá del voto`,`La ausencia total de derechos políticos`,`El desinterés generalizado por lo público`],c:1},
+{t:`¿Cuál es la diferencia principal entre un tratado bilateral y uno multilateral?`,o:[`Ambos involucran exactamente el mismo número de Estados`,`El bilateral involucra a dos Estados y el multilateral a tres o más`,`El multilateral solo aplica a temas comerciales`,`No existe ninguna diferencia relevante entre ellos`],c:1},
+{t:`¿Qué papel cumplió la CEPAL (Comisión Económica para América Latina) en el pensamiento económico regional del siglo XX?`,o:[`Promovió el libre comercio absoluto desde su fundación`,`Impulsó la teoría del desarrollo basada en la sustitución de importaciones`,`Eliminó por completo la industria regional`,`Promovió el retorno al modelo colonial`],c:1}
+],
+biologia: [
+{t:`En genética, si dos individuos heterocigotos (Aa x Aa) se cruzan, ¿qué proporción fenotípica se espera en la descendencia si A es dominante?`,o:[`1:1`,`3:1`,`1:2:1`,`9:3:3:1`],c:1},
+{t:`¿Cuál es la función principal del ARN mensajero (ARNm) en la síntesis de proteínas?`,o:[`Almacenar energía celular`,`Llevar la información genética del ADN al ribosoma`,`Formar la membrana celular`,`Degradar proteínas defectuosas`],c:1},
+{t:`¿Qué proceso celular reduce el número de cromosomas a la mitad para formar gametos?`,o:[`Mitosis`,`Meiosis`,`Citocinesis`,`Replicación`],c:1},
+{t:`Según la teoría de la evolución de Darwin, ¿qué mecanismo explica principalmente el cambio de las especies a través del tiempo?`,o:[`La herencia de caracteres adquiridos`,`La selección natural`,`La generación espontánea`,`El uso y desuso de los órganos`],c:1},
+{t:`¿Qué ocurre durante la fase de replicación del ADN?`,o:[`El ADN se destruye por completo`,`La doble hélice se separa y cada hebra sirve de molde para una nueva hebra complementaria`,`Se forman proteínas directamente sin ARN`,`El ARN se convierte en ADN`],c:1},
+{t:`¿Cuál es la principal diferencia entre respiración aerobia y anaerobia?`,o:[`La anaerobia requiere oxígeno para ocurrir`,`La aerobia requiere oxígeno y produce más energía que la anaerobia`,`Ambas ocurren únicamente en plantas`,`No existe ninguna diferencia entre ellas`],c:1},
+{t:`En un ecosistema, ¿qué representa la biomagnificación?`,o:[`La disminución de la población de depredadores`,`El aumento en la concentración de sustancias tóxicas a medida que se asciende en la cadena trófica`,`El crecimiento poblacional exponencial`,`La fotosíntesis en aguas profundas`],c:1},
+{t:`¿Qué tipo de mutación implica la inserción o eliminación de un número de nucleótidos que no es múltiplo de tres, alterando todo el marco de lectura?`,o:[`Mutación puntual`,`Mutación por corrimiento de marco (frameshift)`,`Mutación silenciosa`,`Poliploidía`],c:1},
+{t:`¿Cuál es la función principal de las enzimas de restricción en biotecnología?`,o:[`Unir fragmentos de ADN`,`Cortar el ADN en secuencias específicas`,`Replicar el ADN completo`,`Transcribir ARN a partir de ADN`],c:1},
+{t:`En la fotosíntesis, ¿en qué parte del cloroplasto ocurren las reacciones lumínicas?`,o:[`En el estroma`,`En la membrana tilacoide`,`En la membrana externa`,`En el citoplasma`],c:1},
+{t:`¿Qué es la homeostasis?`,o:[`La capacidad del organismo de reproducirse`,`La capacidad del organismo de mantener un equilibrio interno estable`,`El proceso de digestión de alimentos`,`La producción de anticuerpos`],c:1},
+{t:`¿Cuál es el papel de los descomponedores en un ecosistema?`,o:[`Producir su propio alimento mediante fotosíntesis`,`Reciclar la materia orgánica devolviendo nutrientes al ambiente`,`Depredar activamente a otros organismos`,`Fijar nitrógeno atmosférico`],c:1},
+{t:`Si un individuo tiene genotipo AaBb y se autofecunda (genes independientes), ¿qué proporción de la descendencia será homocigota recesiva para ambos genes (aabb)?`,o:[`1/4`,`1/8`,`1/16`,`1/2`],c:2},
+{t:`¿Qué caracteriza a la especiación alopátrica?`,o:[`La mezcla de poblaciones en el mismo territorio`,`La separación geográfica de poblaciones que impide el flujo génico y lleva a la formación de nuevas especies`,`La clonación artificial de organismos`,`La hibridación forzada entre especies`],c:1},
+{t:`¿Cuál es la función del sistema inmunológico adaptativo (específico)?`,o:[`Atacar cualquier patógeno de forma inmediata sin generar memoria`,`Reconocer y atacar patógenos específicos generando memoria inmunológica`,`Producir glóbulos rojos`,`Regular la temperatura corporal`],c:1},
+{t:`¿Qué papel cumple la hormona insulina en el organismo?`,o:[`Aumentar los niveles de glucosa en sangre`,`Disminuir los niveles de glucosa en sangre facilitando su entrada a las células`,`Regular el calcio óseo`,`Controlar directamente la presión arterial`],c:1},
+{t:`En la teoría endosimbiótica, ¿qué se propone sobre el origen de las mitocondrias?`,o:[`Que se formaron a partir del núcleo celular`,`Que se originaron de bacterias que fueron incorporadas por células ancestrales`,`Que son restos de virus antiguos`,`Que se forman únicamente por mitosis`],c:1},
+{t:`¿Qué es un alelo?`,o:[`Un tipo de cromosoma sexual`,`Cada una de las variantes alternativas de un mismo gen`,`Una proteína estructural`,`Un tipo específico de célula`],c:1},
+{t:`¿Cuál es la función principal del sistema linfático relacionado con la inmunidad?`,o:[`Transportar oxígeno por el cuerpo`,`Transportar linfa y ayudar a combatir infecciones`,`Producir bilis digestiva`,`Sintetizar hormonas tiroideas`],c:1},
+{t:`¿Qué mecanismo evolutivo describe el cambio en las frecuencias alélicas de una población pequeña debido al azar?`,o:[`Selección natural`,`Deriva génica`,`Flujo génico`,`Mutación dirigida`],c:1},
+{t:`¿Qué papel cumple el ARN de transferencia (ARNt) durante la traducción?`,o:[`Almacenar la información genética permanentemente`,`Transportar aminoácidos específicos al ribosoma según el codón correspondiente`,`Formar la pared celular`,`Degradar el ADN`],c:1},
+{t:`En un cruce dihíbrido (AaBb x AaBb) con genes independientes, ¿qué proporción fenotípica clásica se espera?`,o:[`3:1`,`1:2:1`,`9:3:3:1`,`1:1:1:1`],c:2},
+{t:`¿Qué mecanismo de aislamiento reproductivo impide el cruce exitoso entre especies por diferencias en el cortejo o comportamiento?`,o:[`Aislamiento geográfico`,`Aislamiento conductual o etológico`,`Aislamiento temporal`,`Aislamiento mecánico`],c:1},
+{t:`¿Cuál es la función principal del glucagón en el metabolismo?`,o:[`Disminuir los niveles de glucosa en sangre`,`Aumentar los niveles de glucosa en sangre liberando reservas de glucógeno`,`Producir insulina directamente`,`Regular el calcio corporal`],c:1},
+{t:`¿Qué caracteriza a la selección natural de tipo disruptiva?`,o:[`Favorece únicamente el fenotipo promedio`,`Favorece los fenotipos extremos en detrimento de los intermedios`,`Elimina toda variación fenotípica`,`No afecta la distribución de fenotipos`],c:1}
+],
+naturales: [
+{t:`Un objeto de 5 kg se mueve con una aceleración de 4 m/s². ¿Cuál es la fuerza neta aplicada según la segunda ley de Newton?`,o:[`10 N`,`15 N`,`20 N`,`25 N`],c:2},
+{t:`¿Cuántos moles hay en 36 gramos de agua (masa molar del agua = 18 g/mol)?`,o:[`1 mol`,`1.5 moles`,`2 moles`,`3 moles`],c:2},
+{t:`Si un objeto parte del reposo y acelera a 2 m/s² durante 5 segundos, ¿qué velocidad final alcanza?`,o:[`5 m/s`,`8 m/s`,`10 m/s`,`12 m/s`],c:2},
+{t:`¿Cuál es la configuración electrónica del sodio (número atómico 11)?`,o:[`1s²2s²2p⁶`,`1s²2s²2p⁶3s¹`,`1s²2s²2p⁶3s²`,`1s²2s²2p⁵`],c:1},
+{t:`En la combustión completa del metano (CH4 + 2O2 → CO2 + 2H2O), ¿cuántos moles de O2 se necesitan para quemar 3 moles de CH4?`,o:[`3 moles`,`4 moles`,`6 moles`,`9 moles`],c:2},
+{t:`¿Cuál es la resistencia equivalente de dos resistencias de 4Ω y 6Ω conectadas en serie?`,o:[`2Ω`,`4Ω`,`6Ω`,`10Ω`],c:3},
+{t:`¿Qué establece la primera ley de la termodinámica?`,o:[`La entropía de un sistema siempre aumenta`,`La energía interna de un sistema cambia según el calor y el trabajo intercambiado`,`El calor fluye siempre del frío al caliente`,`La masa se conserva siempre en toda reacción`],c:1},
+{t:`Si la concentración de una solución es 2 mol/L y su volumen es 0.5 L, ¿cuántos moles de soluto contiene?`,o:[`0.5 moles`,`1 mol`,`1.5 moles`,`2 moles`],c:1},
+{t:`¿Cuál es la velocidad de la luz en el vacío aproximadamente?`,o:[`3×10⁶ m/s`,`3×10⁷ m/s`,`3×10⁸ m/s`,`3×10⁹ m/s`],c:2},
+{t:`En un circuito con voltaje de 12V y resistencia de 3Ω, ¿cuál es la corriente según la ley de Ohm?`,o:[`2 A`,`3 A`,`4 A`,`6 A`],c:2},
+{t:`¿Qué tipo de reacción química ocurre cuando un ácido reacciona con una base para formar sal y agua?`,o:[`Oxidación`,`Neutralización`,`Combustión`,`Síntesis`],c:1},
+{t:`Un objeto de masa 2 kg se encuentra a 10 m de altura. ¿Cuál es su energía potencial gravitatoria aproximada (g = 9.8 m/s²)?`,o:[`98 J`,`150 J`,`196 J`,`245 J`],c:2},
+{t:`¿Cuál es el número de oxidación del azufre en el ácido sulfúrico (H2SO4)?`,o:[`+2`,`+4`,`+6`,`+8`],c:2},
+{t:`¿Qué principio explica por qué un objeto sumergido en un fluido experimenta una fuerza hacia arriba igual al peso del fluido desplazado?`,o:[`Principio de Pascal`,`Principio de Arquímedes`,`Ley de Bernoulli`,`Ley de Boyle`],c:1},
+{t:`Según la ley de Boyle, si la presión de un gas se duplica a temperatura constante, ¿qué sucede con su volumen?`,o:[`Se duplica`,`Se reduce a la mitad`,`Permanece igual`,`Se triplica`],c:1},
+{t:`¿Cuál es la energía cinética de un objeto de 4 kg que se mueve a 5 m/s?`,o:[`20 J`,`40 J`,`50 J`,`100 J`],c:2},
+{t:`¿Qué tipo de enlaces se rompen y forman durante una reacción química?`,o:[`Enlaces nucleares`,`Enlaces covalentes o iónicos entre átomos`,`Enlaces gravitacionales`,`Enlaces magnéticos`],c:1},
+{t:`¿Cuál es la aceleración de un objeto de 10 kg al que se le aplica una fuerza neta de 50 N?`,o:[`2 m/s²`,`3 m/s²`,`5 m/s²`,`10 m/s²`],c:2},
+{t:`En química, ¿qué es un catalizador?`,o:[`Una sustancia que se consume totalmente en la reacción`,`Una sustancia que acelera una reacción sin consumirse en el proceso`,`Un producto final de la reacción`,`Un tipo de solvente universal`],c:1},
+{t:`¿Cuál es la longitud de onda aproximada asociada a la luz visible?`,o:[`Entre 1 y 10 nm`,`Entre 400 y 700 nm`,`Entre 1000 y 2000 nm`,`Entre 1 y 10 micrómetros`],c:1},
+{t:`¿Cuál es el trabajo realizado por una fuerza de 20 N que desplaza un objeto 5 m en la misma dirección de la fuerza?`,o:[`50 J`,`80 J`,`100 J`,`120 J`],c:2},
+{t:`¿Cuál es la fórmula de la ley de gravitación universal de Newton?`,o:[`F = ma`,`F = G(m1·m2)/r²`,`F = mv²/r`,`F = qE`],c:1},
+{t:`Si una reacción química tiene una constante de equilibrio Keq mucho mayor que 1, esto indica que:`,o:[`Los reactivos son favorecidos en el equilibrio`,`Los productos son favorecidos en el equilibrio`,`No ocurre ninguna reacción`,`El equilibrio nunca se alcanza`],c:1},
+{t:`¿Cuál es el periodo aproximado de un péndulo simple de 1 m de longitud? (g ≈ 9.8 m/s², T = 2π√(L/g))`,o:[`1.5 s`,`2.0 s`,`2.5 s`,`3.0 s`],c:1},
+{t:`¿Qué unidad se utiliza para medir la actividad de una sustancia radiactiva?`,o:[`Newton`,`Becquerel`,`Pascal`,`Joule`]  ,c:1}
+]
+}
+};
+
+const SUBJECTS = {
+  lectura:      {name:"Lectura Crítica",        icon:"📖", var:"--s1"},
+  matematicas:  {name:"Matemáticas",             icon:"📐", var:"--s2"},
+  sociales:     {name:"Sociales y Ciudadanas",   icon:"🌎", var:"--s3"},
+  biologia:     {name:"Biología",                icon:"🧬", var:"--s4-bg"},
+  naturales:    {name:"Ciencias Naturales",      icon:"⚗️", var:"--s5"}
+};
+const SUBJECT_KEYS = Object.keys(SUBJECTS);
+const QUESTION_TIME = 90;
+const QUESTIONS_PER_SUBJECT = 25;
+const TOTAL_QUESTIONS = QUESTIONS_PER_SUBJECT * 5;
+const STORAGE_KEY = "icfesSimulacroStateV2";
+
+let state = null;
+let timerId = null;
+
+/* =========================================================================
+   UTILIDADES
+   ========================================================================= */
+function shuffle(arr){
+  const a = arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j = Math.floor(Math.random()*(i+1));
+    [a[i],a[j]] = [a[j],a[i]];
+  }
+  return a;
+}
+function fmtTime(sec){
+  sec = Math.max(0, Math.round(sec));
+  const m = Math.floor(sec/60);
+  const s = sec%60;
+  return m + ":" + String(s).padStart(2,"0");
+}
+function saveState(){
+  if(state) localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  }catch(e){ return null; }
+}
+function clearState(){
+  localStorage.removeItem(STORAGE_KEY);
+  state = null;
+}
+
+/* =========================================================================
+   CONSTRUCCIÓN DE SESIÓN
+   ========================================================================= */
+function buildSession(difficulty, order){
+  const questions = [];
+  order.forEach(subjectKey => {
+    const bank = shuffle(DATA[difficulty][subjectKey]);
+    bank.forEach(q => {
+      const optIdx = shuffle([0,1,2,3]);
+      const options = optIdx.map(i => q.o[i]);
+      const correct = optIdx.indexOf(q.c);
+      questions.push({subject:subjectKey, text:q.t, options, correct});
+    });
+  });
+  return questions;
+}
+
+function startNewSession(difficulty, order){
+  state = {
+    difficulty, order,
+    questions: buildSession(difficulty, order),
+    answers: Array.from({length:TOTAL_QUESTIONS}, () => ({selected:null, timeSpent:0, correct:null})),
+    currentIndex: 0,
+    remaining: QUESTION_TIME,
+    paused: false,
+    finished: false
+  };
+  saveState();
+  showExamScreen();
+  renderQuestion();
+  startTimer();
+}
+
+/* =========================================================================
+   PANTALLA LANDING
+   ========================================================================= */
+const landingSel = {difficulty:null, order:[]};
+
+function renderSubjectGrid(){
+  const grid = document.getElementById("subjectGrid");
+  grid.innerHTML = "";
+  SUBJECT_KEYS.forEach(key => {
+    const meta = SUBJECTS[key];
+    const btn = document.createElement("button");
+    btn.className = "subject-chip";
+    btn.type = "button";
+    btn.innerHTML = `<span class="icon">${meta.icon}</span><span class="name">${meta.name}</span>`;
+    btn.addEventListener("click", () => toggleSubjectPick(key, btn));
+    grid.appendChild(btn);
+  });
+}
+
+function toggleSubjectPick(key, btn){
+  const idx = landingSel.order.indexOf(key);
+  if(idx === -1){
+    landingSel.order.push(key);
+  }else{
+    landingSel.order.splice(idx,1);
+  }
+  refreshSubjectGridUI();
+}
+
+function refreshSubjectGridUI(){
+  const chips = document.querySelectorAll("#subjectGrid .subject-chip");
+  chips.forEach((chip, i) => {
+    const key = SUBJECT_KEYS[i];
+    const pos = landingSel.order.indexOf(key);
+    chip.querySelectorAll(".order-badge").forEach(b => b.remove());
+    if(pos !== -1){
+      chip.classList.add("picked");
+      const badge = document.createElement("span");
+      badge.className = "order-badge";
+      badge.textContent = pos + 1;
+      chip.appendChild(badge);
+    }else{
+      chip.classList.remove("picked");
+    }
+  });
+  const hint = document.getElementById("orderHint");
+  if(landingSel.order.length === 5){
+    hint.textContent = "¡Orden listo! Bloques: " + landingSel.order.map(k => SUBJECTS[k].name).join(" → ");
+  }else{
+    hint.textContent = `Selecciona ${5 - landingSel.order.length} materia(s) más para completar el orden.`;
+  }
+  updateStartButton();
+}
+
+function updateStartButton(){
+  document.getElementById("btnStart").disabled = !(landingSel.difficulty && landingSel.order.length === 5);
+}
+
+document.querySelectorAll(".diff-card").forEach(card => {
+  card.addEventListener("click", () => {
+    document.querySelectorAll(".diff-card").forEach(c => c.classList.remove("selected"));
+    card.classList.add("selected");
+    landingSel.difficulty = card.dataset.diff;
+    updateStartButton();
+  });
+});
+
+document.getElementById("btnStart").addEventListener("click", () => {
+  if(!landingSel.difficulty || landingSel.order.length !== 5) return;
+  startNewSession(landingSel.difficulty, landingSel.order.slice());
+});
+
+document.getElementById("btnResetAll").addEventListener("click", () => {
+  if(confirm("¿Seguro que deseas borrar todo el progreso guardado? Esta acción no se puede deshacer.")){
+    clearState();
+    checkContinueBanner();
+  }
+});
+
+function checkContinueBanner(){
+  const saved = loadState();
+  const banner = document.getElementById("continueBanner");
+  if(saved){
+    banner.classList.remove("hidden");
+    const orderNames = saved.order.map(k => SUBJECTS[k].name).join(" → ");
+    const diffLabel = saved.difficulty === "dificil" ? "Difícil" : "Intermedio";
+    if(saved.finished){
+      document.getElementById("continueTitle").textContent = "Tienes resultados de un simulacro anterior";
+      document.getElementById("continueSubtitle").textContent = `${diffLabel} · ${orderNames}`;
+      document.getElementById("btnContinue").textContent = "Ver resultados";
+    }else{
+      document.getElementById("continueTitle").textContent = "Tienes un simulacro en curso";
+      document.getElementById("continueSubtitle").textContent = `${diffLabel} · Pregunta ${saved.currentIndex+1} de ${TOTAL_QUESTIONS} · ${orderNames}`;
+      document.getElementById("btnContinue").textContent = "Continuar";
+    }
+  }else{
+    banner.classList.add("hidden");
+  }
+}
+
+document.getElementById("btnContinue").addEventListener("click", () => {
+  const saved = loadState();
+  if(!saved) return;
+  state = saved;
+  if(state.finished){
+    showResultsScreen();
+    renderResults();
+  }else{
+    state.paused = true;
+    showExamScreen();
+    renderQuestion();
+    startTimer();
+    openPauseOverlay();
+  }
+});
+
+document.getElementById("btnDiscard").addEventListener("click", () => {
+  if(confirm("¿Descartar el simulacro guardado? Se perderá todo el progreso.")){
+    clearState();
+    checkContinueBanner();
+  }
+});
+
+/* =========================================================================
+   PANTALLA EXAMEN
+   ========================================================================= */
+function showLandingScreen(){
+  clearInterval(timerId);
+  document.getElementById("screen-landing").classList.remove("hidden");
+  document.getElementById("screen-exam").classList.add("hidden");
+  document.getElementById("screen-block-results").classList.add("hidden");
+  document.getElementById("screen-results").classList.add("hidden");
+  document.getElementById("pauseOverlay").classList.add("hidden");
+  checkContinueBanner();
+}
+function showExamScreen(){
+  document.getElementById("screen-landing").classList.add("hidden");
+  document.getElementById("screen-exam").classList.remove("hidden");
+  document.getElementById("screen-block-results").classList.add("hidden");
+  document.getElementById("screen-results").classList.add("hidden");
+}
+function showBlockResultsScreen(){
+  document.getElementById("screen-landing").classList.add("hidden");
+  document.getElementById("screen-exam").classList.add("hidden");
+  document.getElementById("screen-block-results").classList.remove("hidden");
+  document.getElementById("screen-results").classList.add("hidden");
+  document.getElementById("pauseOverlay").classList.add("hidden");
+}
+function showResultsScreen(){
+  document.getElementById("screen-landing").classList.add("hidden");
+  document.getElementById("screen-exam").classList.add("hidden");
+  document.getElementById("screen-block-results").classList.add("hidden");
+  document.getElementById("screen-results").classList.remove("hidden");
+  document.getElementById("pauseOverlay").classList.add("hidden");
+}
+
+function currentBlockRange(idx){
+  const start = Math.floor(idx / QUESTIONS_PER_SUBJECT) * QUESTIONS_PER_SUBJECT;
+  return {start, end: start + QUESTIONS_PER_SUBJECT};
+}
+
+function renderQuestion(){
+  const idx = state.currentIndex;
+  const q = state.questions[idx];
+  const meta = SUBJECTS[q.subject];
+  const pill = document.getElementById("subjectPill");
+  pill.textContent = meta.icon + " " + meta.name;
+  pill.style.background = `var(${meta.var})`;
+  pill.style.color = (q.subject === "biologia") ? "#2b1d00" : "#fff";
+
+  const blockIndex = state.order.indexOf(q.subject);
+  const {start: blockStart} = currentBlockRange(idx);
+  const posInBlock = (idx - blockStart) + 1;
+  document.getElementById("progressText").textContent =
+    `Pregunta ${posInBlock} de ${QUESTIONS_PER_SUBJECT} · Bloque ${blockIndex+1}/5 (${meta.name})`;
+
+  let answeredSoFar = 0, correctSoFar = 0;
+  for(let i = blockStart; i < idx; i++){
+    if(state.answers[i].selected !== null){ answeredSoFar++; if(state.answers[i].correct) correctSoFar++; }
+  }
+  document.getElementById("partialScoreText").textContent = `✅ Puntaje parcial: ${correctSoFar}/${answeredSoFar}`;
+
+  document.getElementById("progressBarInner").style.width = ((idx - blockStart)/QUESTIONS_PER_SUBJECT*100) + "%";
+
+  document.getElementById("questionText").textContent = q.text;
+
+  const optionsWrap = document.getElementById("optionsWrap");
+  optionsWrap.innerHTML = "";
+  const letters = ["A","B","C","D"];
+  q.options.forEach((opt, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "option-btn" + (state.answers[idx].selected === i ? " selected" : "");
+    b.innerHTML = `<span class="letter">${letters[i]}</span><span>${opt}</span>`;
+    b.addEventListener("click", () => selectOption(i));
+    optionsWrap.appendChild(b);
+  });
+
+  document.getElementById("btnNext").textContent = (posInBlock === QUESTIONS_PER_SUBJECT) ? "Finalizar materia ✔" : "Siguiente →";
+
+  updateTimerUI();
+}
+
+function selectOption(i){
+  if(state.finished || state.paused) return;
+  state.answers[state.currentIndex].selected = i;
+  saveState();
+  renderQuestion();
+}
+
+function updateTimerUI(){
+  const bar = document.getElementById("timerBarInner");
+  const label = document.getElementById("timerLabel");
+  const pct = Math.max(0, state.remaining) / QUESTION_TIME * 100;
+  bar.style.width = pct + "%";
+  label.textContent = fmtTime(state.remaining);
+  label.classList.remove("warn","crit");
+  if(pct <= 20){
+    bar.style.background = "var(--critical)";
+    label.classList.add("crit");
+  }else if(pct <= 50){
+    bar.style.background = "var(--warning-bg)";
+    label.classList.add("warn");
+  }else{
+    bar.style.background = "var(--good)";
+  }
+}
+
+function startTimer(){
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    if(!state || state.paused || state.finished) return;
+    state.remaining--;
+    if(state.remaining <= 0){
+      updateTimerUI();
+      advanceQuestion(true);
+    }else{
+      updateTimerUI();
+      saveState();
+    }
+  }, 1000);
+}
+
+function advanceQuestion(){
+  const idx = state.currentIndex;
+  const ans = state.answers[idx];
+  ans.timeSpent = QUESTION_TIME - Math.max(state.remaining, 0);
+  if(ans.selected !== null){
+    ans.correct = ans.selected === state.questions[idx].correct;
+  }else{
+    ans.correct = null;
+  }
+  state.currentIndex++;
+  if(state.currentIndex % QUESTIONS_PER_SUBJECT === 0){
+    clearInterval(timerId);
+    saveState();
+    showBlockResultsScreen();
+    renderBlockResults();
+  }else{
+    state.remaining = QUESTION_TIME;
+    saveState();
+    renderQuestion();
+  }
+}
+
+document.getElementById("btnNext").addEventListener("click", () => advanceQuestion());
+
+document.getElementById("btnPause").addEventListener("click", () => {
+  state.paused = true;
+  saveState();
+  openPauseOverlay();
+});
+document.getElementById("btnResume").addEventListener("click", () => {
+  state.paused = false;
+  saveState();
+  closePauseOverlay();
+});
+function openPauseOverlay(){ document.getElementById("pauseOverlay").classList.remove("hidden"); }
+function closePauseOverlay(){ document.getElementById("pauseOverlay").classList.add("hidden"); }
+
+document.getElementById("btnResetExam").addEventListener("click", doResetFromExam);
+document.getElementById("btnResetFromPause").addEventListener("click", doResetFromExam);
+function doResetFromExam(){
+  if(confirm("¿Seguro que deseas reiniciar el simulacro? Perderás todo el progreso actual.")){
+    clearState();
+    showLandingScreen();
+  }
+}
+
+document.getElementById("btnFinishEarly").addEventListener("click", () => {
+  if(confirm("¿Deseas terminar esta materia ahora? Las preguntas restantes de este bloque quedarán como no respondidas.")){
+    const idx = state.currentIndex;
+    const {end: blockEnd} = currentBlockRange(idx);
+    state.answers[idx].timeSpent = QUESTION_TIME - Math.max(state.remaining, 0);
+    state.answers[idx].correct = state.answers[idx].selected !== null
+      ? state.answers[idx].selected === state.questions[idx].correct
+      : null;
+    state.currentIndex = blockEnd;
+    clearInterval(timerId);
+    saveState();
+    showBlockResultsScreen();
+    renderBlockResults();
+  }
+});
+
+function finishSession(){
+  state.finished = true;
+  clearInterval(timerId);
+  saveState();
+  showResultsScreen();
+  renderResults();
+}
+
+function goToNextBlock(){
+  state.remaining = QUESTION_TIME;
+  saveState();
+  showExamScreen();
+  renderQuestion();
+  startTimer();
+}
+
+function renderBlockResults(){
+  const idx = state.currentIndex;
+  const blockIdx = idx / QUESTIONS_PER_SUBJECT - 1;
+  const subjectKey = state.order[blockIdx];
+  const meta = SUBJECTS[subjectKey];
+  const start = blockIdx * QUESTIONS_PER_SUBJECT, end = start + QUESTIONS_PER_SUBJECT;
+
+  let correct = 0, incorrect = 0, unanswered = 0, timeTotal = 0;
+  const failedItems = [];
+  const letters = ["A","B","C","D"];
+  for(let i = start; i < end; i++){
+    const ans = state.answers[i], q = state.questions[i];
+    timeTotal += ans.timeSpent || 0;
+    if(ans.selected === null){
+      unanswered++; failedItems.push({ans, q});
+    }else if(ans.correct){
+      correct++;
+    }else{
+      incorrect++; failedItems.push({ans, q});
+    }
+  }
+  const total = end - start;
+  const pct = Math.round(correct / total * 100);
+
+  document.getElementById("blockScoreRing").style.setProperty("--pct", pct);
+  document.getElementById("blockScoreRingVal").textContent = pct + "%";
+  document.getElementById("blockHeadline").textContent = `${meta.icon} ${meta.name}: ${correct}/${total} correctas`;
+  document.getElementById("blockSub").textContent = `Bloque ${blockIdx+1} de 5 completado. Este es tu resultado en esta materia.`;
+  document.getElementById("blockStatCorrect").textContent = correct;
+  document.getElementById("blockStatIncorrect").textContent = incorrect;
+  document.getElementById("blockStatUnanswered").textContent = unanswered;
+  document.getElementById("blockStatTotalTime").textContent = fmtTime(timeTotal);
+  document.getElementById("blockStatAvgTime").textContent = Math.round(timeTotal/total) + "s";
+
+  const reviewWrap = document.getElementById("blockReviewWrap");
+  reviewWrap.innerHTML = "";
+  if(failedItems.length === 0){
+    reviewWrap.innerHTML = `<div class="review-empty">🎉 ¡Respondiste correctamente todas las preguntas de esta materia!</div>`;
+  }else{
+    failedItems.forEach(({ans, q}) => {
+      const div = document.createElement("div");
+      div.className = "review-item";
+      const yourAnswer = ans.selected === null
+        ? `<span class="unanswered">No respondida</span>`
+        : `<span class="wrong">${letters[ans.selected]}) ${q.options[ans.selected]}</span>`;
+      const correctAnswer = `<span class="ok">${letters[q.correct]}) ${q.options[q.correct]}</span>`;
+      div.innerHTML = `
+        <div class="rq">${q.text}</div>
+        <div class="row"><span class="k">Tu respuesta:</span> ${yourAnswer}</div>
+        <div class="row"><span class="k">Respuesta correcta:</span> ${correctAnswer}</div>
+      `;
+      reviewWrap.appendChild(div);
+    });
+  }
+
+  const isLast = idx >= TOTAL_QUESTIONS;
+  const nextBtn = document.getElementById("btnNextBlock");
+  if(isLast){
+    nextBtn.textContent = "🏁 Ver resultados finales";
+    nextBtn.onclick = () => finishSession();
+  }else{
+    const nextMeta = SUBJECTS[state.order[blockIdx+1]];
+    nextBtn.textContent = `▶️ Ejecutar siguiente asignatura: ${nextMeta.name}`;
+    nextBtn.onclick = () => goToNextBlock();
+  }
+}
+
+document.getElementById("btnResetFromBlock").addEventListener("click", doResetFromExam);
+
+/* =========================================================================
+   PANTALLA RESULTADOS
+   ========================================================================= */
+function computeStats(){
+  const perSubject = {};
+  SUBJECT_KEYS.forEach(k => perSubject[k] = {correct:0, incorrect:0, unanswered:0, total:0, timeTotal:0});
+
+  let correct=0, incorrect=0, unanswered=0, timeTotal=0;
+
+  state.answers.forEach((ans, i) => {
+    const q = state.questions[i];
+    const s = perSubject[q.subject];
+    s.total++;
+    timeTotal += ans.timeSpent || 0;
+    if(ans.selected === null){
+      unanswered++; s.unanswered++;
+    }else if(ans.correct){
+      correct++; s.correct++;
+    }else{
+      incorrect++; s.incorrect++;
+    }
+  });
+
+  SUBJECT_KEYS.forEach(k => {
+    const s = perSubject[k];
+    s.accuracy = s.total ? (s.correct / s.total * 100) : 0;
+    s.avgTime = s.total ? (s.timeTotal / s.total) : 0;
+  });
+
+  return {correct, incorrect, unanswered, timeTotal, avgTime: timeTotal/TOTAL_QUESTIONS, perSubject};
+}
+
+function renderResults(){
+  const stats = computeStats();
+  const pct = Math.round(stats.correct / TOTAL_QUESTIONS * 100);
+
+  document.getElementById("scoreRing").style.setProperty("--pct", pct);
+  document.getElementById("scoreRingVal").textContent = pct + "%";
+
+  let headline, headColor;
+  if(pct >= 80){ headline = "¡Excelente desempeño! 🌟"; }
+  else if(pct >= 60){ headline = "¡Buen trabajo! 👏"; }
+  else if(pct >= 40){ headline = "Vas por buen camino, sigue practicando 💪"; }
+  else{ headline = "Es momento de reforzar varios temas 📚"; }
+  document.getElementById("resultHeadline").textContent = headline;
+  document.getElementById("resultSub").textContent =
+    `Obtuviste ${stats.correct} de ${TOTAL_QUESTIONS} preguntas correctas (nivel ${state.difficulty === "dificil" ? "Difícil" : "Intermedio"}).`;
+
+  document.getElementById("statCorrect").textContent = stats.correct;
+  document.getElementById("statIncorrect").textContent = stats.incorrect;
+  document.getElementById("statUnanswered").textContent = stats.unanswered;
+  document.getElementById("statTotalTime").textContent = fmtTime(stats.timeTotal);
+  document.getElementById("statAvgTime").textContent = Math.round(stats.avgTime) + "s";
+
+  const barsWrap = document.getElementById("subjectBars");
+  barsWrap.innerHTML = "";
+  state.order.forEach(key => {
+    const meta = SUBJECTS[key];
+    const s = stats.perSubject[key];
+    const row = document.createElement("div");
+    row.className = "bar-chart-row";
+    row.innerHTML = `
+      <div class="bc-label"><span class="legend-dot" style="background:var(${meta.var})"></span>${meta.icon} ${meta.name}</div>
+      <div class="bc-track"><div class="bc-fill" style="width:${s.accuracy}%;background:var(${meta.var})"></div></div>
+      <div class="bc-val">${s.correct}/${s.total} · ${Math.round(s.accuracy)}% · ${Math.round(s.avgTime)}s prom.</div>
+    `;
+    barsWrap.appendChild(row);
+  });
+
+  const sorted = state.order.map(k => ({key:k, ...stats.perSubject[k]})).sort((a,b) => b.accuracy - a.accuracy);
+  const strengthsList = document.getElementById("strengthsList");
+  const weaknessesList = document.getElementById("weaknessesList");
+  strengthsList.innerHTML = "";
+  weaknessesList.innerHTML = "";
+
+  const strengths = sorted.filter(s => s.accuracy >= 60).slice(0,3);
+  const weaknesses = sorted.filter(s => s.accuracy < 60).sort((a,b) => a.accuracy - b.accuracy).slice(0,3);
+
+  if(strengths.length === 0){
+    strengthsList.innerHTML = "<li>Aún no se identifican fortalezas claras: ¡sigue practicando para lograrlo!</li>";
+  }else{
+    strengths.forEach(s => {
+      const li = document.createElement("li");
+      li.textContent = `${SUBJECTS[s.key].name}: ${Math.round(s.accuracy)}% de aciertos (${s.correct}/${s.total})`;
+      strengthsList.appendChild(li);
+    });
+  }
+  if(weaknesses.length === 0){
+    weaknessesList.innerHTML = "<li>¡No se detectaron debilidades importantes! Buen desempeño equilibrado.</li>";
+  }else{
+    weaknesses.forEach(s => {
+      const li = document.createElement("li");
+      li.textContent = `${SUBJECTS[s.key].name}: ${Math.round(s.accuracy)}% de aciertos (${s.correct}/${s.total}) — requiere repaso`;
+      weaknessesList.appendChild(li);
+    });
+  }
+
+  const reviewWrap = document.getElementById("reviewWrap");
+  reviewWrap.innerHTML = "";
+  const letters = ["A","B","C","D"];
+  let anyReview = false;
+
+  state.order.forEach(key => {
+    const meta = SUBJECTS[key];
+    const items = [];
+    state.answers.forEach((ans, i) => {
+      const q = state.questions[i];
+      if(q.subject !== key) return;
+      if(ans.selected === null || ans.correct === false){
+        items.push({ans, q});
+      }
+    });
+    if(items.length === 0) return;
+    anyReview = true;
+    const heading = document.createElement("div");
+    heading.className = "review-subject-heading";
+    heading.innerHTML = `<span class="legend-dot" style="background:var(${meta.var})"></span>${meta.icon} ${meta.name}`;
+    reviewWrap.appendChild(heading);
+
+    items.forEach(({ans, q}) => {
+      const div = document.createElement("div");
+      div.className = "review-item";
+      const yourAnswer = ans.selected === null
+        ? `<span class="unanswered">No respondida</span>`
+        : `<span class="wrong">${letters[ans.selected]}) ${q.options[ans.selected]}</span>`;
+      const correctAnswer = `<span class="ok">${letters[q.correct]}) ${q.options[q.correct]}</span>`;
+      div.innerHTML = `
+        <div class="rq">${q.text}</div>
+        <div class="row"><span class="k">Tu respuesta:</span> ${yourAnswer}</div>
+        <div class="row"><span class="k">Respuesta correcta:</span> ${correctAnswer}</div>
+      `;
+      reviewWrap.appendChild(div);
+    });
+  });
+
+  if(!anyReview){
+    reviewWrap.innerHTML = `<div class="review-empty">🎉 ¡Respondiste correctamente todas las preguntas! No hay nada que repasar.</div>`;
+  }
+}
+
+document.getElementById("btnRestartSame").addEventListener("click", () => {
+  const {difficulty, order} = state;
+  clearState();
+  startNewSession(difficulty, order);
+});
+document.getElementById("btnBackMenu").addEventListener("click", () => {
+  clearState();
+  showLandingScreen();
+});
+
+/* =========================================================================
+   INICIALIZACIÓN
+   ========================================================================= */
+renderSubjectGrid();
+checkContinueBanner();
+</script>
+</body>
+</html>
